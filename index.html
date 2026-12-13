@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>TCG Lens & Vault — Escáner y Colección TCG</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -49,6 +50,11 @@
       background-color: #070b14;
       color: #f8fafc;
       overscroll-behavior-y: none;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
     /* Animación de láser de escaneo */
     @keyframes scanline {
@@ -71,68 +77,74 @@
       background: #243152;
       border-radius: 9999px;
     }
-    /* Evitar zoom en inputs en iOS */
+    /* Evitar zoom automático en inputs en móviles iOS/Android */
     input, select, textarea {
       font-size: 16px !important;
     }
-    @media (min-width: 640px) {
-      input, select, textarea {
-        font-size: 14px !important;
-      }
-    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-surface-950 text-slate-100 select-none">
+<body class="min-h-screen w-full flex flex-col bg-surface-950 text-slate-100 select-none">
 
-  <!-- Barra Superior Fija -->
-  <header class="sticky top-0 z-30 bg-surface-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+  <!-- Barra Superior Fija a Ancho Completo -->
+  <header class="sticky top-0 z-30 w-full bg-surface-900/95 backdrop-blur-md border-b border-slate-800/80 px-3 sm:px-5 py-3">
+    <div class="w-full max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="4" y="3" width="16" height="18" rx="3" />
             <path d="M8 8h8M8 12h5M8 16h8" stroke-linecap="round" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent truncate">
             TCG Lens & Vault
           </h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">Escáner IA & Valoración</p>
+          <p class="text-xs text-slate-400 truncate" id="engineStatusLabel">Escáner OCR + Base TCG</p>
         </div>
       </div>
 
-      <!-- Píldora rápida de valor total -->
-      <button onclick="switchTab('collection')" class="flex items-center gap-2 bg-surface-800 hover:bg-surface-700 border border-slate-700/80 px-3 py-1.5 rounded-full transition active:scale-95">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-xs font-semibold text-slate-300" id="headerCount">0 cartas</span>
-        <span class="text-xs font-extrabold text-emerald-400" id="headerTotal">0,00 €</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Botón Configuración API Gemini opcional -->
+        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="h-10 px-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-300 flex items-center gap-1.5 text-xs font-bold transition active:scale-95" title="Configurar Gemini API Key opcional">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="hidden xs:inline" id="apiBadgeText">API</span>
+        </button>
+
+        <!-- Píldora rápida de valor total -->
+        <button onclick="switchTab('collection')" class="h-10 flex items-center gap-2 bg-surface-800 hover:bg-surface-700 border border-slate-700/80 px-3 rounded-xl transition active:scale-95">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-bold text-slate-200" id="headerCount">0</span>
+          <span class="text-xs font-extrabold text-emerald-400" id="headerTotal">0,00 €</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Toast / Notificación flotante (reemplazo elegante de alert) -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[92%] max-w-md">
-    <div id="toastContent" class="bg-surface-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+  <!-- Toast / Notificación flotante -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[94%] max-w-xl">
+    <div id="toastContent" class="bg-surface-800 border border-slate-700 text-slate-100 px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
       <span id="toastIcon"></span>
       <span id="toastMessage" class="flex-1"></span>
     </div>
   </div>
 
-  <!-- Contenedor Principal -->
-  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
+  <!-- Contenedor Principal 100% Ancho Móvil -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-3 sm:px-5 pt-3 pb-28">
 
     <!-- ========================================================= -->
     <!-- PESTAÑA 1: ESCÁNER                                         -->
     <!-- ========================================================= -->
-    <section id="tab-scanner" class="space-y-4">
+    <section id="tab-scanner" class="w-full space-y-3.5">
 
       <!-- Selectores rápidos previos al escaneo -->
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-2.5">
-          <label for="gameSelect" class="block text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Juego / TCG</label>
-          <select id="gameSelect" class="w-full bg-surface-800 text-slate-100 text-sm font-semibold rounded-xl px-2.5 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
-            <option value="Auto-detectar">Auto-detectar IA</option>
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3">
+          <label for="gameSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Juego / TCG</label>
+          <select id="gameSelect" class="w-full min-h-[44px] bg-surface-800 text-slate-100 font-semibold rounded-xl px-3 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
+            <option value="Auto-detectar">Auto-detectar</option>
             <option value="Pokémon TCG">Pokémon TCG</option>
             <option value="One Piece TCG">One Piece TCG</option>
             <option value="Magic: The Gathering">Magic (MTG)</option>
@@ -141,9 +153,9 @@
           </select>
         </div>
 
-        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-2.5">
-          <label for="conditionSelect" class="block text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Estado / Condición</label>
-          <select id="conditionSelect" class="w-full bg-surface-800 text-slate-100 text-sm font-semibold rounded-xl px-2.5 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3">
+          <label for="conditionSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Estado</label>
+          <select id="conditionSelect" class="w-full min-h-[44px] bg-surface-800 text-slate-100 font-semibold rounded-xl px-3 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
             <option value="NM (Near Mint)">NM - Near Mint</option>
             <option value="EX (Excellent)">EX - Excellent</option>
             <option value="GD (Good)">GD - Good</option>
@@ -153,13 +165,12 @@
         </div>
       </div>
 
-      <!-- Visor de Cámara / Imagen Capturada -->
-      <div class="relative bg-surface-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-        <!-- Contenedor con proporción vertical cómoda para móvil -->
-        <div id="cameraViewport" class="relative w-full aspect-[3/4] max-h-[62vh] bg-black flex items-center justify-center overflow-hidden">
+      <!-- Visor de Cámara / Imagen Capturada a ancho completo -->
+      <div class="relative w-full bg-surface-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+        <div id="cameraViewport" class="relative w-full h-[54vh] min-h-[340px] max-h-[540px] bg-black flex items-center justify-center overflow-hidden">
           
-          <!-- Video en vivo -->
-          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <!-- Video en vivo 1x sin zoom -->
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-contain bg-black hidden"></video>
           
           <!-- Imagen capturada / subida -->
           <img id="capturedPreview" alt="Carta capturada" class="w-full h-full object-contain bg-surface-950 hidden" />
@@ -173,11 +184,11 @@
               </svg>
             </div>
             <div>
-              <p class="text-sm font-bold text-slate-200">Encuadra tu carta TCG</p>
-              <p class="text-xs text-slate-400 mt-1 max-w-xs">Activa la cámara trasera o sube una foto nítida para identificar edición, rareza y precio estimado.</p>
+              <p class="text-base font-extrabold text-white">Escanea tu carta TCG</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">Cámara nativa 1x sin zoom. Detecta nombre, número, idioma y valor de mercado.</p>
             </div>
-            <button id="startCameraBtn" onclick="startCamera()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <button id="startCameraBtn" onclick="startCamera()" class="min-h-[48px] px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
               Activar Cámara
@@ -185,54 +196,49 @@
           </div>
 
           <!-- Overlay Marco Guía TCG (Ratio exacto 2.5 : 3.5) -->
-          <div id="cardGuideOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center p-5 hidden">
-            <div class="relative h-[84%] aspect-[2.5/3.5] rounded-2xl border-2 border-cyan-400/80 shadow-[0_0_0_9999px_rgba(7,11,20,0.52)] overflow-hidden">
-              <!-- Esquinas reforzadas -->
+          <div id="cardGuideOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center p-3 hidden">
+            <div class="relative h-[88%] max-w-[84%] aspect-[2.5/3.5] rounded-2xl border-2 border-cyan-400/80 shadow-[0_0_0_9999px_rgba(7,11,20,0.38)] overflow-hidden">
               <span class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-white rounded-tl-xl"></span>
               <span class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-white rounded-tr-xl"></span>
               <span class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-white rounded-bl-xl"></span>
               <span class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-white rounded-br-xl"></span>
-              <!-- Línea láser -->
               <div class="animate-scanline absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee]"></div>
               <div class="absolute bottom-2 inset-x-0 text-center">
-                <span class="bg-black/65 backdrop-blur-sm text-[10px] font-semibold text-cyan-200 px-2.5 py-0.5 rounded-full">
-                  Ajusta la carta al marco
+                <span class="bg-black/70 backdrop-blur-sm text-[11px] font-semibold text-cyan-200 px-3 py-1 rounded-full">
+                  Cámara 1x sin zoom
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- Overlay de Carga durante análisis IA -->
-          <div id="analyzingOverlay" class="hidden absolute inset-0 bg-surface-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+          <!-- Overlay de Carga durante análisis -->
+          <div id="analyzingOverlay" class="hidden absolute inset-0 bg-surface-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
             <div class="relative w-16 h-16 mb-4">
               <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
               <div class="absolute inset-0 rounded-full border-4 border-t-cyan-400 border-r-indigo-500 animate-spin"></div>
             </div>
-            <p class="text-base font-bold text-white">Analizando carta con IA...</p>
-            <p class="text-xs text-slate-400 mt-1 max-w-xs">Identificando nombre, código de colección, rareza, centrado y referencias de mercado.</p>
+            <p id="analyzingTitle" class="text-base font-extrabold text-white">Analizando carta...</p>
+            <p id="analyzingSubtitle" class="text-xs text-slate-300 mt-1.5 max-w-xs">Leyendo nombre, código de set, idioma y consultando precios de mercado.</p>
           </div>
         </div>
 
-        <!-- Barra de controles de cámara / subida -->
-        <div class="p-3.5 bg-surface-900 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
-          <!-- Botón Subir Foto / Cámara Nativa -->
-          <label for="fileInput" class="flex-1 cursor-pointer bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-2 transition">
-            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- Barra de controles táctiles grandes -->
+        <div class="p-3 bg-surface-900 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
+          <label for="fileInput" class="flex-1 min-h-[48px] cursor-pointer bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-slate-100 font-bold text-sm py-3 px-3 rounded-2xl flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <span>Subir / Foto Nativa</span>
+            <span>Subir / Foto</span>
           </label>
           <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)" />
 
-          <!-- Botón Capturar (cuando la cámara está en vivo) -->
-          <button id="captureBtn" onclick="captureFrame()" class="hidden flex-[1.3] bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 active:scale-95 text-white font-extrabold text-sm py-3 px-4 rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
+          <button id="captureBtn" onclick="captureFrame()" class="hidden flex-[1.35] min-h-[48px] bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 active:scale-95 text-white font-extrabold text-sm py-3 px-4 rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
             <span class="w-3.5 h-3.5 rounded-full bg-white ring-4 ring-white/30"></span>
             <span>Escanear Carta</span>
           </button>
 
-          <!-- Botón Reintentar / Nueva Captura (cuando hay preview congelada) -->
-          <button id="retakeBtn" onclick="resetScanner()" class="hidden flex-1 bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-amber-300 font-bold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="retakeBtn" onclick="resetScanner()" class="hidden flex-1 min-h-[48px] bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-amber-300 font-bold text-sm py-3 px-3 rounded-2xl flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span>Nueva Foto</span>
@@ -240,77 +246,105 @@
         </div>
       </div>
 
-      <!-- Canvas oculto para recortar y comprimir la foto -->
+      <!-- Canvas oculto -->
       <canvas id="captureCanvas" class="hidden"></canvas>
 
       <!-- ========================================================= -->
-      <!-- FICHA DE RESULTADO DEL ESCANEO (EDITABLE)                 -->
+      <!-- FICHA DE RESULTADO DEL ESCANEO (EDITABLE + BÚSQUEDA TCG)  -->
       <!-- ========================================================= -->
-      <div id="scanResultCard" class="hidden bg-surface-900 border border-indigo-500/40 rounded-3xl p-4 shadow-2xl space-y-4">
+      <div id="scanResultCard" class="hidden w-full bg-surface-900 border border-indigo-500/50 rounded-3xl p-4 shadow-2xl space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="resGameBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pokémon TCG</span>
-              <span id="resLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-800 text-slate-300 border border-slate-700">ES</span>
-              <span id="resTrendBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Estable</span>
+              <span id="resGameBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pokémon TCG</span>
+              <span id="resLangBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/35">🌐 Español (ES)</span>
+              <span id="resTrendBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Mercado</span>
             </div>
             <h2 class="text-lg font-extrabold text-white mt-2">Resultado del Escaneo</h2>
           </div>
-          <button onclick="hideResultCard()" class="p-2 rounded-xl bg-surface-800 text-slate-400 hover:text-white" aria-label="Cerrar resultado">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button onclick="hideResultCard()" class="w-10 h-10 rounded-xl bg-surface-800 text-slate-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Cerrar resultado">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
+        <!-- Barra de búsqueda rápida en base de datos TCG (por si hubo reflejos) -->
+        <div class="bg-surface-850 border border-slate-700/80 rounded-2xl p-3 space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300">Autocompletar desde catálogo TCG (nombre o nº 208/191)</label>
+          <div class="flex gap-2">
+            <input id="quickLookupInput" type="text" placeholder="Ej: Dugtrio de Alola 208/191" class="flex-1 min-h-[44px] bg-surface-950 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button onclick="manualCatalogLookup()" id="quickLookupBtn" class="min-h-[44px] px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">
+              Buscar
+            </button>
+          </div>
+        </div>
+
         <!-- Caja destacada de Precio Estimado y Rango -->
         <div class="bg-gradient-to-br from-surface-850 to-surface-800 border border-slate-700/80 rounded-2xl p-3.5 grid grid-cols-2 gap-3 items-center">
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Precio Estimado</p>
-            <div class="flex items-baseline gap-1 mt-0.5">
-              <input id="editPrice" type="number" step="0.01" min="0" class="w-28 bg-surface-950/80 border border-indigo-500/50 rounded-xl px-2.5 py-1 text-xl font-extrabold text-emerald-400 focus:outline-none focus:border-emerald-400" />
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Precio Estimado</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <input id="editPrice" type="number" step="0.01" min="0" class="w-28 min-h-[42px] bg-surface-950/90 border border-indigo-500/50 rounded-xl px-2.5 py-1 text-lg font-extrabold text-emerald-400 focus:outline-none focus:border-emerald-400" />
               <span class="text-lg font-extrabold text-emerald-400">€</span>
             </div>
-            <p class="text-[10px] text-slate-400 mt-1">Editable antes de guardar</p>
           </div>
           <div class="border-l border-slate-700/80 pl-3">
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Últimas Ventas</p>
-            <p id="resPriceRange" class="text-sm font-bold text-slate-100 mt-1">0,00 € - 0,00 €</p>
-            <p class="text-[10px] text-slate-400 mt-1">Ref. Cardmarket / eBay</p>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Últimas Ventas</p>
+            <p id="resPriceRange" class="text-sm font-extrabold text-slate-100 mt-1.5">0,00 € – 0,00 €</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Cardmarket / TCG</p>
           </div>
         </div>
 
         <!-- Campos editables de identificación -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nombre de la carta</label>
-            <input id="editName" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-
+        <div class="space-y-3">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Edición / Set</label>
-            <input id="editSet" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+            <label class="block text-xs font-bold text-slate-300 mb-1">Nombre de la carta</label>
+            <input id="editName" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 font-bold text-white focus:outline-none focus:border-indigo-500" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Número</label>
-              <input id="editNumber" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              <label class="block text-xs font-bold text-slate-300 mb-1">Colección / Set</label>
+              <input id="editSet" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
             </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Número</label>
+                <input id="editNumber" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Copias</label>
+                <input id="editQty" type="number" min="1" max="999" value="1" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Copias</label>
-              <input id="editQty" type="number" min="1" max="999" value="1" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-indigo-500" />
+              <label class="block text-xs font-bold text-slate-300 mb-1">Rareza</label>
+              <input id="editRarity" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Idioma</label>
+              <select id="editLanguage" onchange="syncEditedLanguage()" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="Español|ES">Español (ES)</option>
+                <option value="Inglés|EN">Inglés (EN)</option>
+                <option value="Japonés|JP">Japonés (JP)</option>
+                <option value="Francés|FR">Francés (FR)</option>
+                <option value="Alemán|DE">Alemán (DE)</option>
+                <option value="Italiano|IT">Italiano (IT)</option>
+                <option value="Coreano|KR">Coreano (KR)</option>
+                <option value="Portugués|PT">Portugués (PT)</option>
+              </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Rareza</label>
-            <input id="editRarity" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Estado</label>
-            <select id="editCondition" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <label class="block text-xs font-bold text-slate-300 mb-1">Estado / Condición</label>
+            <select id="editCondition" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
               <option value="NM (Near Mint)">NM (Near Mint)</option>
               <option value="EX (Excellent)">EX (Excellent)</option>
               <option value="GD (Good)">GD (Good)</option>
@@ -320,37 +354,31 @@
           </div>
         </div>
 
-        <!-- Observaciones visuales de centrado y bordes -->
+        <!-- Observaciones visuales / detalle de lectura -->
         <div class="bg-surface-850 border border-slate-800 rounded-2xl p-3">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            Inspección Visual (Centrado y Bordes)
-          </p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Detalles de Identificación</p>
           <p id="resVisualNotes" class="text-xs text-slate-300 leading-relaxed">Sin observaciones.</p>
         </div>
 
         <!-- Enlaces rápidos a precios reales en Cardmarket y eBay -->
         <div class="grid grid-cols-2 gap-2.5">
-          <a id="linkCardmarket" href="#" target="_blank" rel="noopener noreferrer" class="bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-blue-300 flex items-center justify-center gap-1.5 transition">
-            <span>Buscar Cardmarket</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <a id="linkCardmarket" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-blue-300 flex items-center justify-center gap-1.5 transition">
+            <span>Cardmarket</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
-          <a id="linkEbay" href="#" target="_blank" rel="noopener noreferrer" class="bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition">
+          <a id="linkEbay" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition">
             <span>eBay Vendidos</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
         </div>
 
         <!-- Botón Guardar en Mi Colección -->
-        <button onclick="saveScannedCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <button onclick="saveScannedCard()" class="w-full min-h-[52px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span>Guardar en Mi Colección</span>
@@ -374,37 +402,71 @@
             <span class="inline-block bg-surface-800/90 border border-slate-700 px-3 py-1 rounded-full text-xs font-bold text-cyan-300" id="colTotalCards">
               0 cartas
             </span>
-            <p class="text-[11px] text-slate-400 mt-1.5" id="colUniqueCards">0 únicas</p>
+            <p class="text-[11px] text-slate-400 mt-1.5" id="colUniqueCards">0 únicas · 0 colecciones</p>
           </div>
         </div>
       </div>
 
-      <!-- Buscador y Filtros -->
+      <!-- Sección Álbumes / Colecciones Desbloqueadas -->
+      <div id="unlockedAlbumsSection" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Álbumes / Colecciones Desbloqueadas</span>
+          </h2>
+          <span id="unlockedAlbumsCount" class="text-[11px] font-bold text-slate-400">0 álbumes</span>
+        </div>
+
+        <!-- Carrusel / Grid horizontal deslizable en móvil -->
+        <div id="albumsCarousel" class="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory"></div>
+      </div>
+
+      <!-- Buscador, Filtros y Modo de Vista -->
       <div class="space-y-2.5">
+        <!-- Píldora de filtro activo por colección -->
+        <div id="activeCollectionBanner" class="hidden flex items-center justify-between bg-indigo-500/15 border border-indigo-500/40 rounded-2xl px-3.5 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[11px] font-bold uppercase text-indigo-300 shrink-0">Álbum:</span>
+            <span id="activeCollectionLabel" class="text-xs font-extrabold text-white truncate">Base Set</span>
+          </div>
+          <button onclick="selectCollectionFilter('ALL')" class="text-[11px] font-bold text-cyan-300 hover:text-white bg-surface-800 px-2.5 py-1 rounded-xl border border-slate-700 shrink-0 ml-2">
+            Todas las colecciones
+          </button>
+        </div>
+
         <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
           </svg>
-          <input id="searchInput" type="text" oninput="renderCollection()" placeholder="Buscar por nombre, set o número..." class="w-full bg-surface-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <input id="searchInput" type="text" oninput="renderCollection()" placeholder="Buscar por nombre, set, idioma o número..." class="w-full bg-surface-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <select id="filterGame" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
-            <option value="ALL">Todos los TCG</option>
-            <option value="Pokémon TCG">Pokémon TCG</option>
-            <option value="One Piece TCG">One Piece TCG</option>
-            <option value="Magic: The Gathering">Magic (MTG)</option>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="filterGame" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">Todos TCG</option>
+            <option value="Pokémon TCG">Pokémon</option>
+            <option value="One Piece TCG">One Piece</option>
+            <option value="Magic: The Gathering">Magic</option>
             <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
-            <option value="Disney Lorcana">Disney Lorcana</option>
+            <option value="Disney Lorcana">Lorcana</option>
           </select>
 
-          <select id="sortOrder" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
-            <option value="newest">Más recientes</option>
-            <option value="value_desc">Mayor valor (€)</option>
-            <option value="value_asc">Menor valor (€)</option>
-            <option value="name_asc">Nombre (A-Z)</option>
+          <select id="sortOrder" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="newest">Recientes</option>
+            <option value="value_desc">Mayor €</option>
+            <option value="value_asc">Menor €</option>
+            <option value="name_asc">Nombre A-Z</option>
           </select>
+
+          <button id="toggleGroupViewBtn" onclick="toggleGroupByCollection()" class="bg-surface-900 border border-slate-800 hover:border-indigo-500/50 rounded-xl px-2.5 py-2 text-xs font-bold text-indigo-300 flex items-center justify-center gap-1 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span id="groupViewLabel">Por Álbum</span>
+          </button>
         </div>
       </div>
 
@@ -489,49 +551,89 @@
 
   </main>
 
-  <!-- Modal Edición Rápida de Carta en Colección -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+  <!-- Modal Configuración Gemini API Key Opcional -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Motor de Reconocimiento</h3>
+        <button onclick="closeApiModal()" class="w-9 h-9 rounded-xl bg-surface-800 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        La app incluye reconocimiento automático gratuito mediante <strong class="text-cyan-300">OCR + Base de Datos TCG</strong> que funciona directamente en GitHub Pages. Si además quieres activar visión multimodal con <strong class="text-indigo-300">Gemini 2.5 Flash</strong> para cualquier juego, pega tu API Key gratuita de Google AI Studio (se guarda solo en tu navegador):
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">Gemini API Key (opcional)</label>
+        <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-white" />
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="clearCustomApiKey()" class="min-h-[46px] px-4 rounded-2xl bg-surface-800 border border-slate-700 text-slate-300 font-bold text-xs">
+          Usar solo OCR/TCG
+        </button>
+        <button onclick="saveCustomApiKey()" class="flex-1 min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm">
+          Guardar Clave
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Edición Rápida de Carta Guardada -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">Editar Carta</h3>
-        <button onclick="closeEditModal()" class="p-2 rounded-xl bg-surface-800 text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <button onclick="closeEditModal()" class="w-9 h-9 rounded-xl bg-surface-800 text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <input type="hidden" id="modalCardId" />
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Nombre</label>
-          <input id="modalName" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <label class="block text-xs font-bold text-slate-400 mb-1">Nombre</label>
+          <input id="modalName" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 font-bold text-white" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Precio Unitario (€)</label>
-            <input id="modalPrice" type="number" step="0.01" min="0" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-emerald-400" />
+            <label class="block text-xs font-bold text-slate-400 mb-1">Precio Unitario (€)</label>
+            <input id="modalPrice" type="number" step="0.01" min="0" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 font-bold text-emerald-400" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Cantidad</label>
-            <input id="modalQty" type="number" min="1" max="999" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+            <label class="block text-xs font-bold text-slate-400 mb-1">Cantidad</label>
+            <input id="modalQty" type="number" min="1" max="999" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 font-bold text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Estado</label>
+            <select id="modalCondition" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+              <option value="NM (Near Mint)">NM (Near Mint)</option>
+              <option value="EX (Excellent)">EX (Excellent)</option>
+              <option value="GD (Good)">GD (Good)</option>
+              <option value="LP (Light Played)">LP (Light Played)</option>
+              <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Idioma</label>
+            <select id="modalLanguage" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+              <option value="Español|ES">Español (ES)</option>
+              <option value="Inglés|EN">Inglés (EN)</option>
+              <option value="Japonés|JP">Japonés (JP)</option>
+              <option value="Francés|FR">Francés (FR)</option>
+              <option value="Alemán|DE">Alemán (DE)</option>
+              <option value="Italiano|IT">Italiano (IT)</option>
+              <option value="Coreano|KR">Coreano (KR)</option>
+              <option value="Portugués|PT">Portugués (PT)</option>
+            </select>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Estado</label>
-          <select id="modalCondition" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="NM (Near Mint)">NM (Near Mint)</option>
-            <option value="EX (Excellent)">EX (Excellent)</option>
-            <option value="GD (Good)">GD (Good)</option>
-            <option value="LP (Light Played)">LP (Light Played)</option>
-            <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
-          </select>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Colección / Set</label>
+          <input id="modalSet" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-white" />
         </div>
       </div>
       <div class="flex gap-2.5 pt-2">
-        <button onclick="deleteCardFromModal()" class="px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs transition">
+        <button onclick="deleteCardFromModal()" class="min-h-[48px] px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs transition">
           Eliminar
         </button>
-        <button onclick="saveEditedCard()" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+        <button onclick="saveEditedCard()" class="flex-1 min-h-[48px] py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm transition">
           Guardar Cambios
         </button>
       </div>
@@ -539,28 +641,28 @@
   </div>
 
   <!-- Barra de Navegación Inferior Tipo App Móvil -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-surface-900/95 backdrop-blur-lg border-t border-slate-800 pb-safe">
-    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+  <nav class="fixed bottom-0 inset-x-0 z-40 w-full bg-surface-900/95 backdrop-blur-lg border-t border-slate-800 pb-safe">
+    <div class="w-full max-w-2xl mx-auto grid grid-cols-3 h-16">
       <button onclick="switchTab('scanner')" id="nav-scanner" class="flex flex-col items-center justify-center gap-1 text-indigo-400 font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <circle cx="12" cy="13" r="3" />
         </svg>
-        <span class="text-[11px]">Escáner</span>
+        <span class="text-xs">Escáner</span>
       </button>
 
       <button onclick="switchTab('collection')" id="nav-collection" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition relative">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
         </svg>
-        <span class="text-[11px]">Mi Colección</span>
+        <span class="text-xs">Colecciones</span>
       </button>
 
       <button onclick="switchTab('summary')" id="nav-summary" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span class="text-[11px]">Resumen</span>
+        <span class="text-xs">Resumen</span>
       </button>
     </div>
   </nav>
@@ -570,20 +672,78 @@
     // ESTADO GLOBAL Y CONFIGURACIÓN
     // =========================================================================
     const STORAGE_KEY = 'tcg_lens_vault_collection_v1';
-    const apiKey = ""; // Inyectado automáticamente en tiempo de ejecución
+    const ALBUMS_META_KEY = 'tcg_lens_vault_albums_meta_v1';
+    const USER_API_KEY_STORAGE = 'tcg_lens_vault_gemini_key_v1';
+    const defaultCanvasApiKey = ""; // En entorno Canvas se inyecta automáticamente; en GitHub Pages queda vacío
+
     let mediaStream = null;
     let currentThumbnailBase64 = "";
     let currentDetectedGame = "Pokémon TCG";
-    let currentDetectedLang = "ES";
+    let currentDetectedLangName = "Español";
+    let currentDetectedLangCode = "ES";
     let collection = [];
+    let unlockedAlbumsMeta = {};
+    let selectedCollectionFilter = "ALL";
+    let groupByCollectionMode = true;
 
-    // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
       loadCollection();
+      syncUnlockedAlbumsMeta(false);
+      updateApiEngineUI();
       updateHeaderStats();
       renderCollection();
       renderSummary();
     });
+
+    function getActiveGeminiKey() {
+      const userKey = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
+      return userKey || defaultCanvasApiKey;
+    }
+
+    function updateApiEngineUI() {
+      const userKey = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
+      const statusLabel = document.getElementById('engineStatusLabel');
+      const badgeText = document.getElementById('apiBadgeText');
+      if (userKey) {
+        statusLabel.textContent = 'Gemini IA + Base TCG Activo';
+        badgeText.textContent = 'IA ✓';
+        badgeText.className = 'text-emerald-400';
+      } else {
+        statusLabel.textContent = 'Escáner OCR + Catálogo TCG';
+        badgeText.textContent = 'API';
+        badgeText.className = 'text-slate-300';
+      }
+    }
+
+    function openApiModal() {
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(USER_API_KEY_STORAGE) || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveCustomApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      if (val) {
+        localStorage.setItem(USER_API_KEY_STORAGE, val);
+        showToast('Clave Gemini guardada en tu navegador', 'success');
+      } else {
+        localStorage.removeItem(USER_API_KEY_STORAGE);
+        showToast('Modo OCR + Catálogo TCG activado', 'info');
+      }
+      updateApiEngineUI();
+      closeApiModal();
+    }
+
+    function clearCustomApiKey() {
+      localStorage.removeItem(USER_API_KEY_STORAGE);
+      document.getElementById('geminiApiKeyInput').value = '';
+      updateApiEngineUI();
+      closeApiModal();
+      showToast('Usando reconocimiento OCR + Base TCG', 'info');
+    }
 
     // =========================================================================
     // NAVEGACIÓN ENTRE PESTAÑAS
@@ -612,16 +772,22 @@
     // NOTIFICACIONES FLOTANTES (TOAST)
     // =========================================================================
     let toastTimeout = null;
-    function showToast(message, type = 'info') {
+    function showToast(message, type = 'info', duration = 3400) {
       const toast = document.getElementById('toast');
+      const content = document.getElementById('toastContent');
       const icon = document.getElementById('toastIcon');
       const msg = document.getElementById('toastMessage');
 
       const icons = {
-        success: '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>',
-        error: '<span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>',
-        info: '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>'
+        success: '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shrink-0"></span>',
+        error: '<span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block shrink-0"></span>',
+        info: '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block shrink-0"></span>',
+        unlock: '<span class="text-base leading-none shrink-0">🏆</span>'
       };
+
+      content.className = type === 'unlock'
+        ? 'bg-gradient-to-r from-indigo-950 via-surface-800 to-amber-950/80 border border-amber-400/60 text-amber-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold'
+        : 'bg-surface-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium';
 
       icon.innerHTML = icons[type] || icons.info;
       msg.textContent = message;
@@ -633,29 +799,40 @@
       toastTimeout = setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 3200);
+      }, duration);
     }
 
     // =========================================================================
-    // CÁMARA EN VIVO Y PROCESAMIENTO DE IMAGEN
+    // CÁMARA EN VIVO SIN ZOOM DIGITAL (VISTA NATIVA 1X COMPLETA)
     // =========================================================================
     async function startCamera() {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Tu navegador no soporta cámara directa. Usa "Subir / Foto Nativa".', 'error');
+          showToast('Tu navegador no soporta cámara directa. Usa "Subir / Foto".', 'error');
           return;
         }
 
         const constraints = {
           video: {
             facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 1706 }
+            zoom: { ideal: 1 }
           },
           audio: false
         };
 
         mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+        const [videoTrack] = mediaStream.getVideoTracks();
+        if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
+          const capabilities = videoTrack.getCapabilities();
+          if (capabilities && 'zoom' in capabilities) {
+            const minZoom = Math.max(1, capabilities.zoom.min || 1);
+            try {
+              await videoTrack.applyConstraints({ advanced: [{ zoom: minZoom }] });
+            } catch (_) {}
+          }
+        }
+
         const video = document.getElementById('cameraVideo');
         video.srcObject = mediaStream;
         await video.play();
@@ -667,7 +844,7 @@
         document.getElementById('captureBtn').classList.remove('hidden');
         document.getElementById('retakeBtn').classList.add('hidden');
       } catch (err) {
-        showToast('No se pudo acceder a la cámara. Revisa permisos o usa "Subir / Foto Nativa".', 'error');
+        showToast('No se pudo abrir la cámara. Revisa permisos o usa "Subir / Foto".', 'error');
       }
     }
 
@@ -678,7 +855,6 @@
       }
     }
 
-    // Captura un fotograma del vídeo recortando aproximadamente al marco central de la carta
     function captureFrame() {
       const video = document.getElementById('cameraVideo');
       if (!video.videoWidth) return;
@@ -689,35 +865,31 @@
       const vw = video.videoWidth;
       const vh = video.videoHeight;
 
-      // Recorte centrado con ratio TCG 2.5:3.5 para enviar máxima nitidez de la carta
-      const targetRatio = 2.5 / 3.5;
-      let cropH = vh * 0.88;
-      let cropW = cropH * targetRatio;
-      if (cropW > vw * 0.92) {
-        cropW = vw * 0.92;
-        cropH = cropW / targetRatio;
+      const maxDim = 1200;
+      let outW = vw;
+      let outH = vh;
+      if (outW > maxDim || outH > maxDim) {
+        if (outW > outH) {
+          outH = Math.round((outH * maxDim) / outW);
+          outW = maxDim;
+        } else {
+          outW = Math.round((outW * maxDim) / outH);
+          outH = maxDim;
+        }
       }
-      const sx = (vw - cropW) / 2;
-      const sy = (vh - cropH) / 2;
 
-      // Resolución óptima para reconocimiento rápido y preciso
-      const outW = 750;
-      const outH = 1050;
       canvas.width = outW;
       canvas.height = outH;
 
-      ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, outW, outH);
-      const fullDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-
-      // Generar miniatura ligera para localStorage
-      currentThumbnailBase64 = createThumbnail(canvas, 220, 308);
+      ctx.drawImage(video, 0, 0, vw, vh, 0, 0, outW, outH);
+      const fullDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      currentThumbnailBase64 = createThumbnail(canvas, 220, Math.round((220 * outH) / outW));
 
       stopCamera();
       showCapturedImage(fullDataUrl);
-      analyzeCardWithGemini(fullDataUrl.split(',')[1], 'image/jpeg');
+      processCapturedCard(canvas, fullDataUrl.split(',')[1], 'image/jpeg');
     }
 
-    // Procesa imagen subida desde galería o cámara nativa del móvil
     function handleFileUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -729,8 +901,7 @@
           const canvas = document.getElementById('captureCanvas');
           const ctx = canvas.getContext('2d');
 
-          // Escalar manteniendo proporción sin superar 1100px de lado mayor
-          const maxDim = 1100;
+          const maxDim = 1200;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -746,12 +917,12 @@
           canvas.height = h;
           ctx.drawImage(img, 0, 0, w, h);
 
-          const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+          const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
           currentThumbnailBase64 = createThumbnail(canvas, 220, Math.round((220 * h) / w));
 
           stopCamera();
           showCapturedImage(resizedDataUrl);
-          analyzeCardWithGemini(resizedDataUrl.split(',')[1], 'image/jpeg');
+          processCapturedCard(canvas, resizedDataUrl.split(',')[1], 'image/jpeg');
         };
         img.src = e.target.result;
       };
@@ -792,16 +963,14 @@
     }
 
     // =========================================================================
-    // RECONOCIMIENTO Y VALORACIÓN CON GEMINI API (ESTRUCTURADO + EXPONENTIAL BACKOFF)
+    // MOTOR DUAL DE IDENTIFICACIÓN (GEMINI SI HAY CLAVE + OCR & CATÁLOGO TCG SIEMPRE DISPONIBLE)
     // =========================================================================
-    async function fetchWithRetry(url, options, maxRetries = 3) {
-      let delay = 1000;
+    async function fetchWithRetry(url, options, maxRetries = 2) {
+      let delay = 800;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
           const response = await fetch(url, options);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
           return await response.json();
         } catch (error) {
           if (attempt === maxRetries) throw error;
@@ -811,46 +980,100 @@
       }
     }
 
-    async function analyzeCardWithGemini(base64Image, mimeType) {
+    async function processCapturedCard(sourceCanvas, base64Image, mimeType) {
       const analyzingOverlay = document.getElementById('analyzingOverlay');
+      const titleEl = document.getElementById('analyzingTitle');
+      const subEl = document.getElementById('analyzingSubtitle');
       analyzingOverlay.classList.remove('hidden');
 
       const selectedGame = document.getElementById('gameSelect').value;
       const selectedCondition = document.getElementById('conditionSelect').value;
+      const activeKey = getActiveGeminiKey();
 
+      // 1. Intentar Gemini multimodal si hay clave (Canvas o API Key configurada por el usuario)
+      if (activeKey) {
+        try {
+          titleEl.textContent = 'Analizando carta con Gemini IA...';
+          subEl.textContent = 'Identificando nombre, colección, rareza, idioma y precios de mercado.';
+          const aiData = await callGeminiVision(activeKey, base64Image, mimeType, selectedGame, selectedCondition);
+          if (aiData && aiData.cardName) {
+            populateScanResult(aiData, selectedCondition);
+            analyzingOverlay.classList.add('hidden');
+            showToast(`Carta identificada (${aiData.language || 'ES'})`, 'success');
+            return;
+          }
+        } catch (_) {
+          // Si falla la llamada externa (ej. cuota o red), pasamos automáticamente al motor local OCR + TCG API
+        }
+      }
+
+      // 2. Motor cliente gratuito para GitHub Pages: Tesseract OCR + TCGdex / Pokémon TCG API
+      try {
+        titleEl.textContent = 'Leyendo texto e idioma de la carta...';
+        subEl.textContent = 'Extrayendo nombre y número de serie mediante OCR local.';
+        const ocrInfo = await extractCardInfoWithOCR(sourceCanvas);
+
+        titleEl.textContent = 'Buscando edición y precios...';
+        subEl.textContent = ocrInfo.searchQuery
+          ? `Consultando "${ocrInfo.searchQuery}" en catálogo TCG...`
+          : 'Consultando catálogo oficial TCG...';
+
+        const catalogMatch = await lookupTcgCatalog(ocrInfo, selectedGame, selectedCondition);
+        populateScanResult(catalogMatch, selectedCondition);
+
+        if (catalogMatch.matchedFromApi) {
+          showToast(`¡Encontrada! ${catalogMatch.cardName} (${catalogMatch.languageCode})`, 'success');
+        } else if (ocrInfo.cardName || ocrInfo.cardNumber) {
+          showToast('Texto leído por OCR; verifica o busca el nombre si falta algún dato.', 'info');
+        } else {
+          showToast('No se pudo leer con claridad por reflejos; usa el buscador de la ficha.', 'info');
+        }
+      } catch (err) {
+        populateScanResult({
+          cardName: "",
+          tcgGame: selectedGame === "Auto-detectar" ? "Pokémon TCG" : selectedGame,
+          setName: "Sin colección",
+          cardNumber: "",
+          rarity: "Desconocida",
+          language: "Español",
+          languageCode: "ES",
+          visualConditionNotes: "Usa el buscador superior de esta ficha (ej. nombre o número 208/191) para rellenar automáticamente colección y precio.",
+          estimatedPriceEur: 0.00,
+          recentSalesMinEur: 0.00,
+          recentSalesMaxEur: 0.00,
+          priceTrend: "Estable",
+          matchedFromApi: false
+        }, selectedCondition);
+        showToast('Usa el buscador de la ficha para localizar la carta al instante.', 'info');
+      } finally {
+        analyzingOverlay.classList.add('hidden');
+      }
+    }
+
+    async function callGeminiVision(key, base64Image, mimeType, selectedGame, selectedCondition) {
       const prompt = `Analiza esta imagen de una carta coleccionable (TCG).
-Juego indicado por el usuario: "${selectedGame}".
-Estado/condición seleccionado: "${selectedCondition}".
-
-Identifica con la máxima precisión posible:
-1. Nombre exacto de la carta (incluyendo variantes como ex, V, VMAX, Alt Art, Leader, Foil, etc. si aplica).
-2. Juego/TCG al que pertenece (Pokémon TCG, One Piece TCG, Magic: The Gathering, Yu-Gi-Oh! o Disney Lorcana).
-3. Edición / Set oficial al que pertenece.
-4. Número o código impreso en la carta (ej. 025/165, OP01-016, LOB-001).
-5. Rareza exacta (ej. Illustration Rare, Secret Rare, Super Rare, Mythic Rare, Ultra Rare, Common, etc.).
-6. Idioma impreso en la carta (código corto como ES, EN, JP, FR, DE, IT).
-7. Observaciones visuales breves sobre centrado, esquinas y bordes visibles en la foto.
-8. Valor de mercado estimado en EUROS (€) para esa carta, idioma y estado (${selectedCondition}), tomando como referencia precios habituales de Cardmarket y ventas recientes en eBay.
-9. Precio mínimo y máximo habitual en últimas ventas recientes (€).
-10. Tendencia de precio ("Al alza", "Estable" o "A la baja").
-
-Responde exclusivamente siguiendo el esquema JSON solicitado.`;
+Juego indicado: "${selectedGame}". Estado: "${selectedCondition}".
+Identifica:
+1. cardName: nombre exacto de la carta.
+2. tcgGame: Pokémon TCG, One Piece TCG, Magic: The Gathering, Yu-Gi-Oh! o Disney Lorcana.
+3. setName: edición o set oficial al que pertenece.
+4. cardNumber: número o código impreso (ej. 208/191).
+5. rarity: rareza exacta (ej. Illustration Rare, Super Rare, etc.).
+6. language: idioma impreso en español ("Español", "Inglés", "Japonés", "Francés", "Alemán", "Italiano", "Coreano", "Portugués").
+7. languageCode: código ISO ("ES", "EN", "JP", "FR", "DE", "IT", "KR", "PT").
+8. visualConditionNotes: notas breves de centrado y bordes.
+9. estimatedPriceEur: precio estimado en euros (€) para estado ${selectedCondition}.
+10. recentSalesMinEur y recentSalesMaxEur: rango de últimas ventas en euros (€).
+11. priceTrend: "Al alza", "Estable" o "A la baja".`;
 
       const payload = {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType: mimeType,
-                  data: base64Image
-                }
-              }
-            ]
-          }
-        ],
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Image } }
+          ]
+        }],
         generationConfig: {
           responseMimeType: "application/json",
           responseSchema: {
@@ -862,72 +1085,351 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
               cardNumber: { type: "STRING" },
               rarity: { type: "STRING" },
               language: { type: "STRING" },
+              languageCode: { type: "STRING" },
               visualConditionNotes: { type: "STRING" },
               estimatedPriceEur: { type: "NUMBER" },
               recentSalesMinEur: { type: "NUMBER" },
               recentSalesMaxEur: { type: "NUMBER" },
               priceTrend: { type: "STRING" }
             },
-            required: [
-              "cardName",
-              "tcgGame",
-              "setName",
-              "cardNumber",
-              "rarity",
-              "language",
-              "visualConditionNotes",
-              "estimatedPriceEur",
-              "recentSalesMinEur",
-              "recentSalesMaxEur",
-              "priceTrend"
-            ]
+            required: ["cardName", "tcgGame", "setName", "cardNumber", "rarity", "language", "languageCode", "visualConditionNotes", "estimatedPriceEur", "recentSalesMinEur", "recentSalesMaxEur", "priceTrend"]
           }
         }
       };
 
-      try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+      const model = key === defaultCanvasApiKey ? 'gemini-3-flash-preview' : 'gemini-2.5-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+      const result = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 1);
 
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) {
-          throw new Error('Respuesta vacía del modelo');
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Sin respuesta');
+      return JSON.parse(rawText);
+    }
+
+    // OCR local sobre cabecera y pie de carta usando Tesseract.js
+    async function extractCardInfoWithOCR(sourceCanvas) {
+      if (typeof Tesseract === 'undefined') {
+        return { cardName: '', cardNumber: '', langCode: 'ES', langName: 'Español', rawText: '', searchQuery: '' };
+      }
+
+      // Crear versión con contraste mejorado para lectura en funda
+      const procCanvas = document.createElement('canvas');
+      procCanvas.width = sourceCanvas.width;
+      procCanvas.height = sourceCanvas.height;
+      const pCtx = procCanvas.getContext('2d');
+      pCtx.filter = 'contrast(135%) grayscale(100%)';
+      pCtx.drawImage(sourceCanvas, 0, 0);
+
+      const { data } = await Tesseract.recognize(procCanvas, 'spa+eng', {
+        logger: () => {}
+      });
+
+      const fullText = (data && data.text) ? data.text : '';
+      const lines = fullText
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length >= 2);
+
+      // Extraer número de carta tipo 208/191, 025/165, TG01/TG30, OP01-016
+      let cardNumber = '';
+      const slashMatch = fullText.match(/\b([A-Z]{0,3}\d{1,3}\s*\/\s*[A-Z]{0,3}\d{1,3})\b/i);
+      const codeMatch = fullText.match(/\b([A-Z]{2,5}\d{2}-\d{3})\b/i);
+      if (slashMatch) {
+        cardNumber = slashMatch[1].replace(/\s+/g, '');
+      } else if (codeMatch) {
+        cardNumber = codeMatch[1].toUpperCase();
+      }
+
+      // Detectar idioma a partir de palabras clave en la carta
+      const detectedLang = detectLanguageFromText(fullText);
+
+      // Buscar nombre probable en las primeras líneas limpias
+      let cardName = '';
+      const noiseRegex = /^(fase\s*\d|stage\s*\d|b[aá]sico|basic|evoluci[oó]n|evolves|ps\s*\d+|hp\s*\d+|\d+\s*ps|\d+\s*hp|entrenador|trainer|partidario|supporter|objeto|item|energ[ií]a|energy)$/i;
+      for (const line of lines.slice(0, 8)) {
+        let cleaned = line
+          .replace(/\b(FASE\s*\d|STAGE\s*\d|B[AÁ]SICO|BASIC|PS\s*\d+|HP\s*\d+|\d+\s*PS|\d+\s*HP)\b/gi, '')
+          .replace(/[^a-zA-ZÀ-ÿ0-9'\-\s\.]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (cleaned.length >= 3 && cleaned.length <= 34 && !noiseRegex.test(cleaned) && !/^\d+$/.test(cleaned)) {
+          cardName = cleaned;
+          break;
+        }
+      }
+
+      const searchQuery = [cardName, cardNumber].filter(Boolean).join(' ').trim();
+      return {
+        cardName,
+        cardNumber,
+        langCode: detectedLang.code,
+        langName: detectedLang.name,
+        rawText: fullText,
+        searchQuery
+      };
+    }
+
+    function detectLanguageFromText(text) {
+      const t = String(text || '').toLowerCase();
+      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(t)) return { name: 'Japonés', code: 'JP' };
+      if (/[\uac00-\ud7af]/.test(t)) return { name: 'Coreano', code: 'KR' };
+
+      const scores = {
+        ES: (t.match(/\b(de|del|básico|fase|evoluciona|debilidad|resistencia|retirada|ataque|daño|turno|mano|carta|mazo|ilus)\b/g) || []).length,
+        EN: (t.match(/\b(basic|stage|evolves|from|weakness|resistance|retreat|attack|damage|turn|hand|card|deck|illus)\b/g) || []).length,
+        FR: (t.match(/\b(base|niveau|évolution|faiblesse|résistance|retraite|dégâts|tour|main|carte)\b/g) || []).length,
+        DE: (t.match(/\b(basis|phase|entwickelt|schwäche|resistenz|rückzug|schaden|zug|hand|karte)\b/g) || []).length,
+        IT: (t.match(/\b(base|fase|evolve|debolezza|resistenza|ritirata|danni|turno|mano|carta)\b/g) || []).length,
+        PT: (t.match(/\b(básico|estágio|evolui|fraqueza|resistência|recuo|dano|turno|mão|baralho)\b/g) || []).length
+      };
+
+      let bestCode = 'ES';
+      let bestScore = -1;
+      for (const [code, score] of Object.entries(scores)) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestCode = code;
+        }
+      }
+      return normalizeLanguageInfo('', bestScore > 0 ? bestCode : 'ES');
+    }
+
+    // Consulta en vivo a TCGdex (ES/EN) y Pokémon TCG API para obtener set, rareza y precios reales
+    async function lookupTcgCatalog(ocrInfo, selectedGame, selectedCondition) {
+      const langPref = (ocrInfo.langCode || 'ES').toLowerCase() === 'en' ? 'en' : 'es';
+      const fallbackLang = langPref === 'es' ? 'en' : 'es';
+
+      const cleanName = (ocrInfo.cardName || '').trim();
+      const numPart = (ocrInfo.cardNumber || '').split('/')[0].replace(/^0+/, '') || (ocrInfo.cardNumber || '').split('/')[0];
+
+      let foundCard = null;
+      let detectedGame = selectedGame === 'Auto-detectar' ? 'Pokémon TCG' : selectedGame;
+
+      // 1. Buscar en TCGdex (soporta nombres en español como "Dugtrio de Alola" e inglés)
+      if (detectedGame === 'Pokémon TCG') {
+        for (const apiLang of [langPref, fallbackLang]) {
+          try {
+            if (cleanName.length >= 3) {
+              const url = `https://api.tcgdex.net/v2/${apiLang}/cards?name=${encodeURIComponent(cleanName)}`;
+              const res = await fetch(url);
+              if (res.ok) {
+                const list = await res.json();
+                if (Array.isArray(list) && list.length > 0) {
+                  // Si tenemos número local (ej. 208), priorizar la coincidencia exacta de localId
+                  let matchSummary = list[0];
+                  if (numPart) {
+                    const exactNum = list.find(item => String(item.localId || '').replace(/^0+/, '') === numPart);
+                    if (exactNum) matchSummary = exactNum;
+                  }
+                  const detailRes = await fetch(`https://api.tcgdex.net/v2/${apiLang}/cards/${encodeURIComponent(matchSummary.id)}`);
+                  if (detailRes.ok) {
+                    foundCard = await detailRes.json();
+                    break;
+                  }
+                }
+              }
+            }
+          } catch (_) {}
         }
 
-        const data = JSON.parse(rawText);
-        populateScanResult(data, selectedCondition);
-        showToast('Carta identificada correctamente', 'success');
-      } catch (err) {
-        // Si no se pudo reconocer automáticamente, abrimos la ficha editable vacía para registro manual
-        populateScanResult({
-          cardName: "Carta no identificada (editar nombre)",
-          tcgGame: selectedGame === "Auto-detectar" ? "Pokémon TCG" : selectedGame,
-          setName: "Set desconocido",
-          cardNumber: "000/000",
-          rarity: "Desconocida",
-          language: "ES",
-          visualConditionNotes: "No se pudo completar el análisis automático. Revisa la iluminación o rellena los datos manualmente.",
-          estimatedPriceEur: 0.00,
-          recentSalesMinEur: 0.00,
-          recentSalesMaxEur: 0.00,
-          priceTrend: "Estable"
-        }, selectedCondition);
-        showToast('No se pudo leer con claridad; puedes editar los datos manualmente.', 'error');
-      } finally {
-        analyzingOverlay.classList.add('hidden');
+        // 2. Si no apareció por nombre en TCGdex pero sí tenemos número (ej. 208/191), buscar en Pokémon TCG API por número
+        if (!foundCard && numPart) {
+          try {
+            const totalPart = (ocrInfo.cardNumber || '').split('/')[1];
+            const qParts = [`number:${numPart}`];
+            if (totalPart) qParts.push(`set.printedTotal:${parseInt(totalPart, 10) || totalPart}`);
+            const pkmnUrl = `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(qParts.join(' '))}&pageSize=5`;
+            const pkmnRes = await fetch(pkmnUrl);
+            if (pkmnRes.ok) {
+              const pkmnJson = await pkmnRes.json();
+              const candidate = pkmnJson?.data?.[0];
+              if (candidate) {
+                const cmPrices = candidate.cardmarket?.prices || {};
+                const basePrice = cmPrices.averageSellPrice || cmPrices.trendPrice || cmPrices.lowPrice || 0;
+                const condFactor = getConditionMultiplier(selectedCondition);
+                const estPrice = +(basePrice * condFactor).toFixed(2);
+                return {
+                  cardName: cleanName || candidate.name,
+                  tcgGame: 'Pokémon TCG',
+                  setName: candidate.set?.name || 'Pokémon TCG',
+                  cardNumber: `${candidate.number}/${candidate.set?.printedTotal || ''}`.replace(/\/$/, ''),
+                  rarity: candidate.rarity || 'Rare',
+                  language: ocrInfo.langName || 'Español',
+                  languageCode: ocrInfo.langCode || 'ES',
+                  visualConditionNotes: `Identificada en catálogo oficial (${candidate.set?.name || 'Set'}). Precios de referencia Cardmarket.`,
+                  estimatedPriceEur: estPrice,
+                  recentSalesMinEur: +(estPrice * 0.8).toFixed(2),
+                  recentSalesMaxEur: +(estPrice * 1.25).toFixed(2),
+                  priceTrend: 'Estable',
+                  matchedFromApi: true
+                };
+              }
+            }
+          } catch (_) {}
+        }
       }
+
+      if (foundCard) {
+        const setTotal = foundCard.set?.cardCount?.official || foundCard.set?.cardCount?.total || '';
+        const formattedNumber = setTotal ? `${foundCard.localId}/${setTotal}` : (foundCard.localId || ocrInfo.cardNumber || '-');
+
+        // Intentar obtener precio de mercado real en Pokémon TCG API usando set + número
+        let marketPrice = 0;
+        let minPrice = 0;
+        let maxPrice = 0;
+        try {
+          const cleanLocalId = String(foundCard.localId || '').replace(/^0+/, '') || foundCard.localId;
+          const priceUrl = `https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(`number:${cleanLocalId}`)}&pageSize=10`;
+          const pRes = await fetch(priceUrl);
+          if (pRes.ok) {
+            const pJson = await pRes.json();
+            const list = pJson?.data || [];
+            const setOfficialNum = parseInt(setTotal, 10);
+            const best = list.find(c => setOfficialNum && c.set?.printedTotal === setOfficialNum) || list[0];
+            if (best?.cardmarket?.prices) {
+              const pr = best.cardmarket.prices;
+              const raw = pr.averageSellPrice || pr.trendPrice || pr.lowPrice || 0;
+              const mult = getConditionMultiplier(selectedCondition);
+              marketPrice = +(raw * mult).toFixed(2);
+              minPrice = +((pr.lowPrice || raw * 0.8) * mult).toFixed(2);
+              maxPrice = +((pr.trendPrice || raw * 1.2) * mult).toFixed(2);
+            }
+          }
+        } catch (_) {}
+
+        return {
+          cardName: foundCard.name || cleanName,
+          tcgGame: 'Pokémon TCG',
+          setName: foundCard.set?.name || 'Pokémon TCG',
+          cardNumber: formattedNumber,
+          rarity: foundCard.rarity || 'Rare',
+          language: ocrInfo.langName || 'Español',
+          languageCode: ocrInfo.langCode || 'ES',
+          visualConditionNotes: `Catálogo TCGdex: ${foundCard.name} · Set "${foundCard.set?.name || ''}" (${formattedNumber}).`,
+          estimatedPriceEur: marketPrice,
+          recentSalesMinEur: minPrice,
+          recentSalesMaxEur: maxPrice,
+          priceTrend: 'Estable',
+          matchedFromApi: true
+        };
+      }
+
+      return {
+        cardName: cleanName || '',
+        tcgGame: detectedGame,
+        setName: 'Sin colección',
+        cardNumber: ocrInfo.cardNumber || '',
+        rarity: 'Desconocida',
+        language: ocrInfo.langName || 'Español',
+        languageCode: ocrInfo.langCode || 'ES',
+        visualConditionNotes: cleanName || ocrInfo.cardNumber
+          ? 'Texto parcial extraído por OCR. Usa el buscador superior para completar set y precio.'
+          : 'No se pudo leer texto por reflejos de luz. Escribe el nombre o número (ej. 208/191) arriba y pulsa Buscar.',
+        estimatedPriceEur: 0.00,
+        recentSalesMinEur: 0.00,
+        recentSalesMaxEur: 0.00,
+        priceTrend: 'Estable',
+        matchedFromApi: false
+      };
+    }
+
+    function getConditionMultiplier(condition) {
+      const c = String(condition || '');
+      if (c.includes('Gradeada')) return 2.4;
+      if (c.includes('EX')) return 0.85;
+      if (c.includes('GD')) return 0.65;
+      if (c.includes('LP')) return 0.5;
+      return 1.0;
+    }
+
+    async function manualCatalogLookup() {
+      const rawQuery = document.getElementById('quickLookupInput').value.trim();
+      if (!rawQuery) {
+        showToast('Escribe un nombre o número de carta (ej. 208/191)', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('quickLookupBtn');
+      const prevText = btn.textContent;
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      try {
+        const numMatch = rawQuery.match(/\b([A-Z]{0,3}\d{1,3}\s*\/\s*[A-Z]{0,3}\d{1,3})\b/i);
+        const cardNumber = numMatch ? numMatch[1].replace(/\s+/g, '') : '';
+        const cardName = rawQuery.replace(numMatch ? numMatch[0] : '', '').trim();
+        const condition = document.getElementById('editCondition').value;
+
+        const match = await lookupTcgCatalog(
+          {
+            cardName,
+            cardNumber,
+            langCode: currentDetectedLangCode,
+            langName: currentDetectedLangName
+          },
+          'Pokémon TCG',
+          condition
+        );
+
+        if (match.matchedFromApi) {
+          populateScanResult(match, condition);
+          showToast(`Datos cargados: ${match.cardName} (${match.setName})`, 'success');
+        } else {
+          showToast('No hubo coincidencia exacta; prueba solo con el nombre o el número.', 'info');
+        }
+      } finally {
+        btn.textContent = prevText;
+        btn.disabled = false;
+      }
+    }
+
+    function normalizeLanguageInfo(langName, langCode) {
+      const mapByCode = {
+        ES: { name: 'Español', code: 'ES' },
+        EN: { name: 'Inglés', code: 'EN' },
+        JP: { name: 'Japonés', code: 'JP' },
+        JA: { name: 'Japonés', code: 'JP' },
+        FR: { name: 'Francés', code: 'FR' },
+        DE: { name: 'Alemán', code: 'DE' },
+        IT: { name: 'Italiano', code: 'IT' },
+        KR: { name: 'Coreano', code: 'KR' },
+        KO: { name: 'Coreano', code: 'KR' },
+        PT: { name: 'Portugués', code: 'PT' }
+      };
+
+      const upperCode = String(langCode || '').trim().toUpperCase();
+      if (mapByCode[upperCode]) return mapByCode[upperCode];
+
+      const lowerName = String(langName || '').toLowerCase();
+      if (lowerName.includes('ingl') || lowerName.includes('engl')) return mapByCode.EN;
+      if (lowerName.includes('japon') || lowerName.includes('japan')) return mapByCode.JP;
+      if (lowerName.includes('franc') || lowerName.includes('fren')) return mapByCode.FR;
+      if (lowerName.includes('alem') || lowerName.includes('germ')) return mapByCode.DE;
+      if (lowerName.includes('ital')) return mapByCode.IT;
+      if (lowerName.includes('corea') || lowerName.includes('korea')) return mapByCode.KR;
+      if (lowerName.includes('portug')) return mapByCode.PT;
+      return mapByCode.ES;
     }
 
     function populateScanResult(data, defaultCondition) {
       currentDetectedGame = data.tcgGame || "Pokémon TCG";
-      currentDetectedLang = (data.language || "ES").toUpperCase();
+      const langObj = normalizeLanguageInfo(data.language, data.languageCode);
+      currentDetectedLangName = langObj.name;
+      currentDetectedLangCode = langObj.code;
 
       document.getElementById('resGameBadge').textContent = currentDetectedGame;
-      document.getElementById('resLangBadge').textContent = currentDetectedLang;
+      document.getElementById('resLangBadge').textContent = `🌐 ${currentDetectedLangName} (${currentDetectedLangCode})`;
+
+      const langSelect = document.getElementById('editLanguage');
+      const targetVal = `${currentDetectedLangName}|${currentDetectedLangCode}`;
+      if ([...langSelect.options].some(o => o.value === targetVal)) {
+        langSelect.value = targetVal;
+      }
 
       const trendBadge = document.getElementById('resTrendBadge');
       const trend = data.priceTrend || "Estable";
@@ -954,16 +1456,24 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       document.getElementById('editQty').value = 1;
       document.getElementById('editCondition').value = defaultCondition;
       document.getElementById('resVisualNotes').textContent = data.visualConditionNotes || "Sin observaciones.";
+      document.getElementById('quickLookupInput').value = [data.cardName, data.cardNumber].filter(Boolean).join(' ').trim();
 
       updateMarketLinks();
 
-      // Actualizar enlaces si el usuario edita nombre o número
       document.getElementById('editName').oninput = updateMarketLinks;
       document.getElementById('editNumber').oninput = updateMarketLinks;
 
       const resultCard = document.getElementById('scanResultCard');
       resultCard.classList.remove('hidden');
       resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function syncEditedLanguage() {
+      const val = document.getElementById('editLanguage').value;
+      const [name, code] = val.split('|');
+      currentDetectedLangName = name || 'Español';
+      currentDetectedLangCode = code || 'ES';
+      document.getElementById('resLangBadge').textContent = `🌐 ${currentDetectedLangName} (${currentDetectedLangCode})`;
     }
 
     function updateMarketLinks() {
@@ -983,8 +1493,25 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
     }
 
     // =========================================================================
-    // PERSISTENCIA EN LOCALSTORAGE Y GESTIÓN DE COLECCIÓN
+    // PERSISTENCIA EN LOCALSTORAGE Y ÁLBUMES DESBLOQUEABLES
     // =========================================================================
+    function normalizeSetName(rawSet) {
+      const cleaned = String(rawSet || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'Sin colección';
+      return cleaned
+        .split(' ')
+        .map(word => {
+          if (/^(y|de|del|la|las|el|los|of|the|and)$/i.test(word)) return word.toLowerCase();
+          return word.charAt(0).toUpperCase() + word.slice(1);
+        })
+        .join(' ')
+        .replace(/^./, c => c.toUpperCase());
+    }
+
+    function getAlbumKey(game, setName) {
+      return `${String(game || 'TCG').trim()}::${normalizeSetName(setName).toLowerCase()}`;
+    }
+
     function loadCollection() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -992,6 +1519,40 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       } catch (e) {
         collection = [];
       }
+
+      try {
+        const savedMeta = localStorage.getItem(ALBUMS_META_KEY);
+        unlockedAlbumsMeta = savedMeta ? JSON.parse(savedMeta) : {};
+      } catch (e) {
+        unlockedAlbumsMeta = {};
+      }
+    }
+
+    function syncUnlockedAlbumsMeta(notifyNew = false, candidateCard = null) {
+      let newlyUnlockedSet = null;
+
+      collection.forEach(c => {
+        const normSet = normalizeSetName(c.set);
+        c.set = normSet;
+        const key = getAlbumKey(c.game, normSet);
+        if (!unlockedAlbumsMeta[key]) {
+          unlockedAlbumsMeta[key] = {
+            key,
+            game: c.game,
+            setName: normSet,
+            unlockedAt: c.createdAt || new Date().toISOString()
+          };
+          if (notifyNew && candidateCard && getAlbumKey(candidateCard.game, candidateCard.set) === key) {
+            newlyUnlockedSet = normSet;
+          }
+        }
+      });
+
+      try {
+        localStorage.setItem(ALBUMS_META_KEY, JSON.stringify(unlockedAlbumsMeta));
+      } catch (_) {}
+
+      return newlyUnlockedSet;
     }
 
     function persistCollection() {
@@ -1010,12 +1571,15 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
         return;
       }
 
-      const set = document.getElementById('editSet').value.trim() || "Sin set";
+      const set = normalizeSetName(document.getElementById('editSet').value);
       const number = document.getElementById('editNumber').value.trim() || "-";
       const rarity = document.getElementById('editRarity').value.trim() || "Común";
       const condition = document.getElementById('editCondition').value;
       const qty = Math.max(1, parseInt(document.getElementById('editQty').value, 10) || 1);
       const price = Math.max(0, parseFloat(document.getElementById('editPrice').value) || 0);
+
+      const albumKey = getAlbumKey(currentDetectedGame, set);
+      const isNewCollection = !unlockedAlbumsMeta[albumKey];
 
       const newCard = {
         id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1024,7 +1588,8 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
         set,
         number,
         rarity,
-        language: currentDetectedLang,
+        language: currentDetectedLangCode,
+        languageName: currentDetectedLangName,
         condition,
         qty,
         price,
@@ -1033,8 +1598,15 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       };
 
       collection.unshift(newCard);
+      const unlockedName = syncUnlockedAlbumsMeta(true, newCard);
       persistCollection();
-      showToast(`"${name}" añadida a tu colección`, 'success');
+
+      if (isNewCollection || unlockedName) {
+        showToast(`¡Nueva colección desbloqueada! Álbum "${set}" (${currentDetectedGame})`, 'unlock', 4600);
+      } else {
+        showToast(`"${name}" añadida al álbum ${set}`, 'success');
+      }
+
       hideResultCard();
     }
 
@@ -1059,6 +1631,14 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       document.getElementById('modalPrice').value = item.price.toFixed(2);
       document.getElementById('modalQty').value = item.qty;
       document.getElementById('modalCondition').value = item.condition;
+      document.getElementById('modalSet').value = item.set || '';
+
+      const langInfo = normalizeLanguageInfo(item.languageName, item.language);
+      const langSelect = document.getElementById('modalLanguage');
+      const val = `${langInfo.name}|${langInfo.code}`;
+      if ([...langSelect.options].some(o => o.value === val)) {
+        langSelect.value = val;
+      }
 
       document.getElementById('editModal').classList.remove('hidden');
     }
@@ -1077,7 +1657,13 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       item.price = Math.max(0, parseFloat(document.getElementById('modalPrice').value) || 0);
       item.qty = Math.max(1, parseInt(document.getElementById('modalQty').value, 10) || 1);
       item.condition = document.getElementById('modalCondition').value;
+      item.set = normalizeSetName(document.getElementById('modalSet').value);
 
+      const [langName, langCode] = document.getElementById('modalLanguage').value.split('|');
+      item.languageName = langName || 'Español';
+      item.language = langCode || 'ES';
+
+      syncUnlockedAlbumsMeta(false);
       persistCollection();
       renderCollection();
       closeEditModal();
@@ -1100,20 +1686,204 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       }) + ' €';
     }
 
+    function getAlbumsList() {
+      const albumsMap = {};
+      collection.forEach(c => {
+        const normSet = normalizeSetName(c.set);
+        const key = getAlbumKey(c.game, normSet);
+        if (!albumsMap[key]) {
+          const meta = unlockedAlbumsMeta[key];
+          albumsMap[key] = {
+            key,
+            game: c.game,
+            setName: normSet,
+            unlockedAt: meta?.unlockedAt || c.createdAt || new Date().toISOString(),
+            uniqueCount: 0,
+            totalCopies: 0,
+            totalValue: 0,
+            featuredCard: c
+          };
+        }
+        const album = albumsMap[key];
+        album.uniqueCount += 1;
+        album.totalCopies += c.qty;
+        album.totalValue += c.price * c.qty;
+
+        if (!album.featuredCard || c.price > album.featuredCard.price || (!album.featuredCard.thumbnail && c.thumbnail)) {
+          album.featuredCard = c;
+        }
+      });
+
+      return Object.values(albumsMap).sort((a, b) => b.totalValue - a.totalValue);
+    }
+
     function updateHeaderStats() {
       const totalCards = collection.reduce((acc, c) => acc + c.qty, 0);
       const totalValue = collection.reduce((acc, c) => acc + (c.price * c.qty), 0);
+      const albums = getAlbumsList();
 
       document.getElementById('headerCount').textContent = `${totalCards} ${totalCards === 1 ? 'carta' : 'cartas'}`;
       document.getElementById('headerTotal').textContent = formatEuro(totalValue);
 
       document.getElementById('colTotalValue').textContent = formatEuro(totalValue);
       document.getElementById('colTotalCards').textContent = `${totalCards} ${totalCards === 1 ? 'carta' : 'cartas'}`;
-      document.getElementById('colUniqueCards').textContent = `${collection.length} ${collection.length === 1 ? 'única' : 'únicas'}`;
+      document.getElementById('colUniqueCards').textContent = `${collection.length} únicas · ${albums.length} ${albums.length === 1 ? 'álbum' : 'álbumes'}`;
+    }
+
+    function selectCollectionFilter(albumKey) {
+      selectedCollectionFilter = albumKey;
+      renderCollection();
+    }
+
+    function toggleGroupByCollection() {
+      groupByCollectionMode = !groupByCollectionMode;
+      const label = document.getElementById('groupViewLabel');
+      label.textContent = groupByCollectionMode ? 'Por Álbum' : 'Lista Plana';
+      renderCollection();
+    }
+
+    function renderUnlockedAlbums() {
+      const section = document.getElementById('unlockedAlbumsSection');
+      const carousel = document.getElementById('albumsCarousel');
+      const countLabel = document.getElementById('unlockedAlbumsCount');
+
+      const albums = getAlbumsList();
+      if (albums.length === 0) {
+        section.classList.add('hidden');
+        selectedCollectionFilter = 'ALL';
+        return;
+      }
+
+      // Si el filtro activo ya no tiene cartas, volver a ALL
+      if (selectedCollectionFilter !== 'ALL' && !albums.some(a => a.key === selectedCollectionFilter)) {
+        selectedCollectionFilter = 'ALL';
+      }
+
+      section.classList.remove('hidden');
+      countLabel.textContent = `${albums.length} ${albums.length === 1 ? 'desbloqueado' : 'desbloqueados'}`;
+
+      const allActive = selectedCollectionFilter === 'ALL';
+      const totalCopiesAll = collection.reduce((s, c) => s + c.qty, 0);
+      const totalValAll = collection.reduce((s, c) => s + (c.price * c.qty), 0);
+
+      let html = `
+        <button onclick="selectCollectionFilter('ALL')" class="snap-start shrink-0 w-36 text-left rounded-2xl p-3 border transition flex flex-col justify-between ${
+          allActive
+            ? 'bg-gradient-to-br from-indigo-600/35 to-surface-850 border-indigo-400 shadow-lg shadow-indigo-500/15'
+            : 'bg-surface-900 border-slate-800 hover:border-slate-700'
+        }">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">
+              Bóveda Completa
+            </span>
+            <p class="text-xs font-extrabold text-white mt-2 line-clamp-2">Todas las Colecciones</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-800/80">
+            <p class="text-xs font-extrabold text-emerald-400">${formatEuro(totalValAll)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${albums.length} álbumes · ${totalCopiesAll} cartas</p>
+          </div>
+        </button>
+      `;
+
+      html += albums.map(album => {
+        const isSelected = selectedCollectionFilter === album.key;
+        const unlockDateStr = new Date(album.unlockedAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+        const thumb = album.featuredCard?.thumbnail
+          ? `<img src="${album.featuredCard.thumbnail}" alt="${escapeHtml(album.setName)}" class="w-10 h-14 object-cover rounded-lg border border-slate-700 shrink-0 bg-surface-950" />`
+          : `<div class="w-10 h-14 rounded-lg border border-slate-700 bg-surface-800 flex items-center justify-center text-[9px] font-extrabold text-amber-300 shrink-0">SET</div>`;
+
+        return `
+          <button onclick="selectCollectionFilter('${escapeHtml(album.key)}')" class="snap-start shrink-0 w-56 text-left rounded-2xl p-3 border transition flex flex-col justify-between ${
+            isSelected
+              ? 'bg-gradient-to-br from-amber-500/20 via-surface-850 to-indigo-950/60 border-amber-400 shadow-lg shadow-amber-500/15'
+              : 'bg-surface-900 border-slate-800 hover:border-slate-700'
+          }">
+            <div class="flex items-start gap-2.5">
+              ${thumb}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    ✓ Desbloqueada
+                  </span>
+                  <span class="text-[9px] text-slate-400">${unlockDateStr}</span>
+                </div>
+                <p class="text-xs font-extrabold text-white truncate mt-1.5" title="${escapeHtml(album.setName)}">${escapeHtml(album.setName)}</p>
+                <p class="text-[10px] font-semibold text-indigo-300 truncate">${escapeHtml(album.game)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800/80">
+              <span class="text-[10px] text-slate-400">${album.uniqueCount} únicas · ${album.totalCopies} uds</span>
+              <span class="text-xs font-extrabold text-emerald-400">${formatEuro(album.totalValue)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      carousel.innerHTML = html;
+
+      // Actualizar banner superior de álbum seleccionado
+      const banner = document.getElementById('activeCollectionBanner');
+      if (selectedCollectionFilter === 'ALL') {
+        banner.classList.add('hidden');
+      } else {
+        const activeObj = albums.find(a => a.key === selectedCollectionFilter);
+        document.getElementById('activeCollectionLabel').textContent = activeObj
+          ? `${activeObj.setName} (${activeObj.game})`
+          : selectedCollectionFilter;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function buildCardArticleHtml(card) {
+      const subtotal = formatEuro(card.price * card.qty);
+      const unitPrice = formatEuro(card.price);
+      const langInfo = normalizeLanguageInfo(card.languageName, card.language);
+      const thumbHtml = card.thumbnail
+        ? `<img src="${card.thumbnail}" alt="${escapeHtml(card.name)}" class="w-16 h-22 object-cover rounded-xl border border-slate-700 shrink-0 bg-surface-950" />`
+        : `<div class="w-16 h-22 rounded-xl border border-slate-700 bg-surface-800 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">TCG</div>`;
+
+      return `
+        <article class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3 flex gap-3 items-center shadow-md">
+          ${thumbHtml}
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(card.name)}</h3>
+              <button onclick="openEditModal('${card.id}')" class="p-1.5 rounded-lg bg-surface-800 text-slate-400 hover:text-white shrink-0" title="Editar">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
+            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(card.game)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-200 border border-cyan-500/25">🌐 ${escapeHtml(langInfo.code)}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-800 text-slate-300">${escapeHtml(card.condition.split(' ')[0])}</span>
+            </div>
+
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800/80">
+              <div>
+                <span class="text-sm font-extrabold text-emerald-400">${subtotal}</span>
+                ${card.qty > 1 ? `<span class="text-[10px] text-slate-400 ml-1">(${unitPrice}/u)</span>` : ''}
+              </div>
+
+              <!-- Controles de cantidad -->
+              <div class="flex items-center gap-1.5 bg-surface-800 border border-slate-700/80 rounded-xl p-0.5">
+                <button onclick="changeCardQty('${card.id}', -1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">−</button>
+                <span class="text-xs font-extrabold text-white px-1.5">${card.qty}</span>
+                <button onclick="changeCardQty('${card.id}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     function renderCollection() {
       updateHeaderStats();
+      renderUnlockedAlbums();
+
       const listEl = document.getElementById('collectionList');
       const emptyEl = document.getElementById('emptyCollectionState');
 
@@ -1122,12 +1892,17 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       const sort = document.getElementById('sortOrder').value;
 
       let filtered = collection.filter(c => {
+        const albumKey = getAlbumKey(c.game, c.set);
+        const matchesAlbum = selectedCollectionFilter === 'ALL' || albumKey === selectedCollectionFilter;
         const matchesGame = gameFilter === 'ALL' || c.game === gameFilter;
+        const langInfo = normalizeLanguageInfo(c.languageName, c.language);
         const matchesQuery = !query ||
           c.name.toLowerCase().includes(query) ||
           c.set.toLowerCase().includes(query) ||
-          c.number.toLowerCase().includes(query);
-        return matchesGame && matchesQuery;
+          c.number.toLowerCase().includes(query) ||
+          langInfo.name.toLowerCase().includes(query) ||
+          langInfo.code.toLowerCase().includes(query);
+        return matchesAlbum && matchesGame && matchesQuery;
       });
 
       filtered.sort((a, b) => {
@@ -1144,48 +1919,45 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
       }
 
       emptyEl.classList.add('hidden');
-      listEl.innerHTML = filtered.map(card => {
-        const subtotal = formatEuro(card.price * card.qty);
-        const unitPrice = formatEuro(card.price);
-        const thumbHtml = card.thumbnail
-          ? `<img src="${card.thumbnail}" alt="${escapeHtml(card.name)}" class="w-16 h-22 object-cover rounded-xl border border-slate-700 shrink-0 bg-surface-950" />`
-          : `<div class="w-16 h-22 rounded-xl border border-slate-700 bg-surface-800 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">TCG</div>`;
 
-        return `
-          <article class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3 flex gap-3 items-center shadow-md">
-            ${thumbHtml}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(card.name)}</h3>
-                <button onclick="openEditModal('${card.id}')" class="p-1.5 rounded-lg bg-surface-800 text-slate-400 hover:text-white shrink-0" title="Editar">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </button>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
-              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(card.game)}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-800 text-slate-300">${escapeHtml(card.condition.split(' ')[0])}</span>
-              </div>
+      if (groupByCollectionMode && selectedCollectionFilter === 'ALL') {
+        const groups = {};
+        filtered.forEach(c => {
+          const key = getAlbumKey(c.game, c.set);
+          if (!groups[key]) {
+            groups[key] = {
+              setName: normalizeSetName(c.set),
+              game: c.game,
+              cards: [],
+              totalValue: 0,
+              totalQty: 0
+            };
+          }
+          groups[key].cards.push(c);
+          groups[key].totalValue += c.price * c.qty;
+          groups[key].totalQty += c.qty;
+        });
 
-              <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800/80">
-                <div>
-                  <span class="text-sm font-extrabold text-emerald-400">${subtotal}</span>
-                  ${card.qty > 1 ? `<span class="text-[10px] text-slate-400 ml-1">(${unitPrice}/u)</span>` : ''}
-                </div>
-
-                <!-- Controles de cantidad -->
-                <div class="flex items-center gap-1.5 bg-surface-800 border border-slate-700/80 rounded-xl p-0.5">
-                  <button onclick="changeCardQty('${card.id}', -1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">−</button>
-                  <span class="text-xs font-extrabold text-white px-1.5">${card.qty}</span>
-                  <button onclick="changeCardQty('${card.id}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">+</button>
-                </div>
+        listEl.innerHTML = Object.values(groups).map(group => `
+          <div class="space-y-2.5 pt-1">
+            <div class="flex items-center justify-between bg-surface-850/90 border border-slate-800 rounded-2xl px-3.5 py-2">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                  <span>${escapeHtml(group.setName)}</span>
+                </p>
+                <p class="text-[10px] text-slate-400">${escapeHtml(group.game)} · ${group.totalQty} ${group.totalQty === 1 ? 'carta' : 'cartas'}</p>
               </div>
+              <span class="text-xs font-extrabold text-emerald-400 shrink-0">${formatEuro(group.totalValue)}</span>
             </div>
-          </article>
-        `;
-      }).join('');
+            <div class="space-y-2.5">
+              ${group.cards.map(buildCardArticleHtml).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        listEl.innerHTML = filtered.map(buildCardArticleHtml).join('');
+      }
     }
 
     function escapeHtml(str) {
@@ -1303,6 +2075,7 @@ Responde exclusivamente siguiendo el esquema JSON solicitado.`;
           const parsed = JSON.parse(e.target.result);
           if (!Array.isArray(parsed)) throw new Error('Formato inválido');
           collection = parsed;
+          syncUnlockedAlbumsMeta(false);
           persistCollection();
           renderCollection();
           renderSummary();
