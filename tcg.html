@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TCG Lens & Vault — Escáner y Colección TCG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#070b14',
+              900: '#0d1322',
+              850: '#131b2e',
+              800: '#19233c',
+              700: '#243152',
+            },
+            accent: {
+              500: '#6366f1',
+              400: '#818cf8',
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
+      overscroll-behavior-y: none;
+    }
+    /* Animación de láser de escaneo */
+    @keyframes scanline {
+      0% { top: 4%; opacity: 0.25; }
+      50% { top: 92%; opacity: 0.95; }
+      100% { top: 4%; opacity: 0.25; }
+    }
+    .animate-scanline {
+      animation: scanline 2.6s ease-in-out infinite;
+    }
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243152;
+      border-radius: 9999px;
+    }
+    /* Evitar zoom en inputs en iOS */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: 14px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface-950 text-slate-100 select-none">
+
+  <!-- Barra Superior Fija -->
+  <header class="sticky top-0 z-30 bg-surface-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="18" rx="3" />
+            <path d="M8 8h8M8 12h5M8 16h8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            TCG Lens & Vault
+          </h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Escáner IA & Valoración</p>
+        </div>
+      </div>
+
+      <!-- Píldora rápida de valor total -->
+      <button onclick="switchTab('collection')" class="flex items-center gap-2 bg-surface-800 hover:bg-surface-700 border border-slate-700/80 px-3 py-1.5 rounded-full transition active:scale-95">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-semibold text-slate-300" id="headerCount">0 cartas</span>
+        <span class="text-xs font-extrabold text-emerald-400" id="headerTotal">0,00 €</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast / Notificación flotante (reemplazo elegante de alert) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[92%] max-w-md">
+    <div id="toastContent" class="bg-surface-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+      <span id="toastIcon"></span>
+      <span id="toastMessage" class="flex-1"></span>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: ESCÁNER                                         -->
+    <!-- ========================================================= -->
+    <section id="tab-scanner" class="space-y-4">
+
+      <!-- Selectores rápidos previos al escaneo -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-2.5">
+          <label for="gameSelect" class="block text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Juego / TCG</label>
+          <select id="gameSelect" class="w-full bg-surface-800 text-slate-100 text-sm font-semibold rounded-xl px-2.5 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
+            <option value="Auto-detectar">Auto-detectar IA</option>
+            <option value="Pokémon TCG">Pokémon TCG</option>
+            <option value="One Piece TCG">One Piece TCG</option>
+            <option value="Magic: The Gathering">Magic (MTG)</option>
+            <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
+            <option value="Disney Lorcana">Disney Lorcana</option>
+          </select>
+        </div>
+
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-2.5">
+          <label for="conditionSelect" class="block text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Estado / Condición</label>
+          <select id="conditionSelect" class="w-full bg-surface-800 text-slate-100 text-sm font-semibold rounded-xl px-2.5 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
+            <option value="NM (Near Mint)">NM - Near Mint</option>
+            <option value="EX (Excellent)">EX - Excellent</option>
+            <option value="GD (Good)">GD - Good</option>
+            <option value="LP (Light Played)">LP - Light Played</option>
+            <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Visor de Cámara / Imagen Capturada -->
+      <div class="relative bg-surface-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+        <!-- Contenedor con proporción vertical cómoda para móvil -->
+        <div id="cameraViewport" class="relative w-full aspect-[3/4] max-h-[62vh] bg-black flex items-center justify-center overflow-hidden">
+          
+          <!-- Video en vivo -->
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          
+          <!-- Imagen capturada / subida -->
+          <img id="capturedPreview" alt="Carta capturada" class="w-full h-full object-contain bg-surface-950 hidden" />
+
+          <!-- Estado inicial sin cámara activa -->
+          <div id="cameraPlaceholder" class="flex flex-col items-center justify-center text-center p-6 space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-surface-800 border border-slate-700 flex items-center justify-center text-indigo-400 shadow-inner">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-200">Encuadra tu carta TCG</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">Activa la cámara trasera o sube una foto nítida para identificar edición, rareza y precio estimado.</p>
+            </div>
+            <button id="startCameraBtn" onclick="startCamera()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Activar Cámara
+            </button>
+          </div>
+
+          <!-- Overlay Marco Guía TCG (Ratio exacto 2.5 : 3.5) -->
+          <div id="cardGuideOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center p-5 hidden">
+            <div class="relative h-[84%] aspect-[2.5/3.5] rounded-2xl border-2 border-cyan-400/80 shadow-[0_0_0_9999px_rgba(7,11,20,0.52)] overflow-hidden">
+              <!-- Esquinas reforzadas -->
+              <span class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-white rounded-tl-xl"></span>
+              <span class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-white rounded-tr-xl"></span>
+              <span class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-white rounded-bl-xl"></span>
+              <span class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-white rounded-br-xl"></span>
+              <!-- Línea láser -->
+              <div class="animate-scanline absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee]"></div>
+              <div class="absolute bottom-2 inset-x-0 text-center">
+                <span class="bg-black/65 backdrop-blur-sm text-[10px] font-semibold text-cyan-200 px-2.5 py-0.5 rounded-full">
+                  Ajusta la carta al marco
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overlay de Carga durante análisis IA -->
+          <div id="analyzingOverlay" class="hidden absolute inset-0 bg-surface-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+            <div class="relative w-16 h-16 mb-4">
+              <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+              <div class="absolute inset-0 rounded-full border-4 border-t-cyan-400 border-r-indigo-500 animate-spin"></div>
+            </div>
+            <p class="text-base font-bold text-white">Analizando carta con IA...</p>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs">Identificando nombre, código de colección, rareza, centrado y referencias de mercado.</p>
+          </div>
+        </div>
+
+        <!-- Barra de controles de cámara / subida -->
+        <div class="p-3.5 bg-surface-900 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
+          <!-- Botón Subir Foto / Cámara Nativa -->
+          <label for="fileInput" class="flex-1 cursor-pointer bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Subir / Foto Nativa</span>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)" />
+
+          <!-- Botón Capturar (cuando la cámara está en vivo) -->
+          <button id="captureBtn" onclick="captureFrame()" class="hidden flex-[1.3] bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 active:scale-95 text-white font-extrabold text-sm py-3 px-4 rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-white ring-4 ring-white/30"></span>
+            <span>Escanear Carta</span>
+          </button>
+
+          <!-- Botón Reintentar / Nueva Captura (cuando hay preview congelada) -->
+          <button id="retakeBtn" onclick="resetScanner()" class="hidden flex-1 bg-surface-800 hover:bg-surface-700 active:scale-95 border border-slate-700 text-amber-300 font-bold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Nueva Foto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas oculto para recortar y comprimir la foto -->
+      <canvas id="captureCanvas" class="hidden"></canvas>
+
+      <!-- ========================================================= -->
+      <!-- FICHA DE RESULTADO DEL ESCANEO (EDITABLE)                 -->
+      <!-- ========================================================= -->
+      <div id="scanResultCard" class="hidden bg-surface-900 border border-indigo-500/40 rounded-3xl p-4 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="resGameBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pokémon TCG</span>
+              <span id="resLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-800 text-slate-300 border border-slate-700">ES</span>
+              <span id="resTrendBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Estable</span>
+            </div>
+            <h2 class="text-lg font-extrabold text-white mt-2">Resultado del Escaneo</h2>
+          </div>
+          <button onclick="hideResultCard()" class="p-2 rounded-xl bg-surface-800 text-slate-400 hover:text-white" aria-label="Cerrar resultado">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Caja destacada de Precio Estimado y Rango -->
+        <div class="bg-gradient-to-br from-surface-850 to-surface-800 border border-slate-700/80 rounded-2xl p-3.5 grid grid-cols-2 gap-3 items-center">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Precio Estimado</p>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <input id="editPrice" type="number" step="0.01" min="0" class="w-28 bg-surface-950/80 border border-indigo-500/50 rounded-xl px-2.5 py-1 text-xl font-extrabold text-emerald-400 focus:outline-none focus:border-emerald-400" />
+              <span class="text-lg font-extrabold text-emerald-400">€</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Editable antes de guardar</p>
+          </div>
+          <div class="border-l border-slate-700/80 pl-3">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Últimas Ventas</p>
+            <p id="resPriceRange" class="text-sm font-bold text-slate-100 mt-1">0,00 € - 0,00 €</p>
+            <p class="text-[10px] text-slate-400 mt-1">Ref. Cardmarket / eBay</p>
+          </div>
+        </div>
+
+        <!-- Campos editables de identificación -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nombre de la carta</label>
+            <input id="editName" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Edición / Set</label>
+            <input id="editSet" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Número</label>
+              <input id="editNumber" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Copias</label>
+              <input id="editQty" type="number" min="1" max="999" value="1" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Rareza</label>
+            <input id="editRarity" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Estado</label>
+            <select id="editCondition" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <option value="NM (Near Mint)">NM (Near Mint)</option>
+              <option value="EX (Excellent)">EX (Excellent)</option>
+              <option value="GD (Good)">GD (Good)</option>
+              <option value="LP (Light Played)">LP (Light Played)</option>
+              <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Observaciones visuales de centrado y bordes -->
+        <div class="bg-surface-850 border border-slate-800 rounded-2xl p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Inspección Visual (Centrado y Bordes)
+          </p>
+          <p id="resVisualNotes" class="text-xs text-slate-300 leading-relaxed">Sin observaciones.</p>
+        </div>
+
+        <!-- Enlaces rápidos a precios reales en Cardmarket y eBay -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="linkCardmarket" href="#" target="_blank" rel="noopener noreferrer" class="bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-blue-300 flex items-center justify-center gap-1.5 transition">
+            <span>Buscar Cardmarket</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <a id="linkEbay" href="#" target="_blank" rel="noopener noreferrer" class="bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition">
+            <span>eBay Vendidos</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Botón Guardar en Mi Colección -->
+        <button onclick="saveScannedCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Guardar en Mi Colección</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: MI COLECCIÓN                                   -->
+    <!-- ========================================================= -->
+    <section id="tab-collection" class="hidden space-y-4">
+
+      <!-- Tarjeta Resumen Superior de Valor -->
+      <div class="bg-gradient-to-br from-indigo-900/60 via-surface-900 to-surface-900 border border-indigo-500/30 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Valor Total Estimado</p>
+            <p id="colTotalValue" class="text-3xl font-extrabold text-white mt-1">0,00 €</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block bg-surface-800/90 border border-slate-700 px-3 py-1 rounded-full text-xs font-bold text-cyan-300" id="colTotalCards">
+              0 cartas
+            </span>
+            <p class="text-[11px] text-slate-400 mt-1.5" id="colUniqueCards">0 únicas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buscador y Filtros -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+          </svg>
+          <input id="searchInput" type="text" oninput="renderCollection()" placeholder="Buscar por nombre, set o número..." class="w-full bg-surface-900 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="filterGame" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">Todos los TCG</option>
+            <option value="Pokémon TCG">Pokémon TCG</option>
+            <option value="One Piece TCG">One Piece TCG</option>
+            <option value="Magic: The Gathering">Magic (MTG)</option>
+            <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
+            <option value="Disney Lorcana">Disney Lorcana</option>
+          </select>
+
+          <select id="sortOrder" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="newest">Más recientes</option>
+            <option value="value_desc">Mayor valor (€)</option>
+            <option value="value_asc">Menor valor (€)</option>
+            <option value="name_asc">Nombre (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listado de Cartas Guardadas -->
+      <div id="collectionList" class="space-y-3"></div>
+
+      <!-- Estado Vacío -->
+      <div id="emptyCollectionState" class="hidden bg-surface-900/60 border border-dashed border-slate-800 rounded-3xl p-8 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-surface-800 flex items-center justify-center text-slate-500">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="18" rx="3" />
+            <path d="M9 12h6M12 9v6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-300">Tu bóveda está vacía</p>
+        <p class="text-xs text-slate-500 max-w-xs mx-auto">Escanea tu primera carta desde la pestaña Escáner para empezar a calcular el valor de tu colección.</p>
+        <button onclick="switchTab('scanner')" class="mt-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition">
+          Ir al Escáner
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: RESUMEN Y EXPORTACIÓN                          -->
+    <!-- ========================================================= -->
+    <section id="tab-summary" class="hidden space-y-4">
+
+      <!-- Desglose por Juego / TCG -->
+      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+          Distribución por Juego
+        </h2>
+        <div id="gameBreakdownList" class="space-y-2.5 text-sm">
+          <p class="text-xs text-slate-500">No hay datos registrados todavía.</p>
+        </div>
+      </div>
+
+      <!-- Top 5 Cartas más valiosas -->
+      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          Top 5 Cartas Más Valiosas
+        </h2>
+        <div id="topCardsList" class="space-y-2.5">
+          <p class="text-xs text-slate-500">Añade cartas para ver tu ranking.</p>
+        </div>
+      </div>
+
+      <!-- Exportar / Importar / Copia de Seguridad -->
+      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Copia de Seguridad y Exportación</h2>
+        <p class="text-xs text-slate-400">Descarga tu inventario en CSV para abrirlo en Excel/Google Sheets o guarda una copia completa en JSON.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button onclick="exportCSV()" class="py-3 px-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descargar CSV (Excel)
+          </button>
+
+          <button onclick="exportJSON()" class="py-3 px-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Backup JSON
+          </button>
+        </div>
+
+        <label for="importJsonInput" class="w-full cursor-pointer py-3 px-4 rounded-2xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Importar Backup JSON
+        </label>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Edición Rápida de Carta en Colección -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Editar Carta</h3>
+        <button onclick="closeEditModal()" class="p-2 rounded-xl bg-surface-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <input type="hidden" id="modalCardId" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Nombre</label>
+          <input id="modalName" type="text" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Precio Unitario (€)</label>
+            <input id="modalPrice" type="number" step="0.01" min="0" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Cantidad</label>
+            <input id="modalQty" type="number" min="1" max="999" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Estado</label>
+          <select id="modalCondition" class="w-full bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="NM (Near Mint)">NM (Near Mint)</option>
+            <option value="EX (Excellent)">EX (Excellent)</option>
+            <option value="GD (Good)">GD (Good)</option>
+            <option value="LP (Light Played)">LP (Light Played)</option>
+            <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="deleteCardFromModal()" class="px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs transition">
+          Eliminar
+        </button>
+        <button onclick="saveEditedCard()" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Navegación Inferior Tipo App Móvil -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-surface-900/95 backdrop-blur-lg border-t border-slate-800 pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('scanner')" id="nav-scanner" class="flex flex-col items-center justify-center gap-1 text-indigo-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+        <span class="text-[11px]">Escáner</span>
+      </button>
+
+      <button onclick="switchTab('collection')" id="nav-collection" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <span class="text-[11px]">Mi Colección</span>
+      </button>
+
+      <button onclick="switchTab('summary')" id="nav-summary" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[11px]">Resumen</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y CONFIGURACIÓN
+    // =========================================================================
+    const STORAGE_KEY = 'tcg_lens_vault_collection_v1';
+    const apiKey = ""; // Inyectado automáticamente en tiempo de ejecución
+    let mediaStream = null;
+    let currentThumbnailBase64 = "";
+    let currentDetectedGame = "Pokémon TCG";
+    let currentDetectedLang = "ES";
+    let collection = [];
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCollection();
+      updateHeaderStats();
+      renderCollection();
+      renderSummary();
+    });
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['scanner', 'collection', 'summary'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          navBtn.classList.remove('text-slate-400', 'font-medium');
+          navBtn.classList.add('text-indigo-400', 'font-bold');
+        } else {
+          section.classList.add('hidden');
+          navBtn.classList.remove('text-indigo-400', 'font-bold');
+          navBtn.classList.add('text-slate-400', 'font-medium');
+        }
+      });
+
+      if (tabName === 'collection') renderCollection();
+      if (tabName === 'summary') renderSummary();
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES FLOTANTES (TOAST)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+
+      const icons = {
+        success: '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>',
+        error: '<span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>',
+        info: '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>'
+      };
+
+      icon.innerHTML = icons[type] || icons.info;
+      msg.textContent = message;
+
+      toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // CÁMARA EN VIVO Y PROCESAMIENTO DE IMAGEN
+    // =========================================================================
+    async function startCamera() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Tu navegador no soporta cámara directa. Usa "Subir / Foto Nativa".', 'error');
+          return;
+        }
+
+        const constraints = {
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 1706 }
+          },
+          audio: false
+        };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = mediaStream;
+        await video.play();
+
+        document.getElementById('cameraPlaceholder').classList.add('hidden');
+        document.getElementById('capturedPreview').classList.add('hidden');
+        video.classList.remove('hidden');
+        document.getElementById('cardGuideOverlay').classList.remove('hidden');
+        document.getElementById('captureBtn').classList.remove('hidden');
+        document.getElementById('retakeBtn').classList.add('hidden');
+      } catch (err) {
+        showToast('No se pudo acceder a la cámara. Revisa permisos o usa "Subir / Foto Nativa".', 'error');
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+    }
+
+    // Captura un fotograma del vídeo recortando aproximadamente al marco central de la carta
+    function captureFrame() {
+      const video = document.getElementById('cameraVideo');
+      if (!video.videoWidth) return;
+
+      const canvas = document.getElementById('captureCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+
+      // Recorte centrado con ratio TCG 2.5:3.5 para enviar máxima nitidez de la carta
+      const targetRatio = 2.5 / 3.5;
+      let cropH = vh * 0.88;
+      let cropW = cropH * targetRatio;
+      if (cropW > vw * 0.92) {
+        cropW = vw * 0.92;
+        cropH = cropW / targetRatio;
+      }
+      const sx = (vw - cropW) / 2;
+      const sy = (vh - cropH) / 2;
+
+      // Resolución óptima para reconocimiento rápido y preciso
+      const outW = 750;
+      const outH = 1050;
+      canvas.width = outW;
+      canvas.height = outH;
+
+      ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, outW, outH);
+      const fullDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+      // Generar miniatura ligera para localStorage
+      currentThumbnailBase64 = createThumbnail(canvas, 220, 308);
+
+      stopCamera();
+      showCapturedImage(fullDataUrl);
+      analyzeCardWithGemini(fullDataUrl.split(',')[1], 'image/jpeg');
+    }
+
+    // Procesa imagen subida desde galería o cámara nativa del móvil
+    function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('captureCanvas');
+          const ctx = canvas.getContext('2d');
+
+          // Escalar manteniendo proporción sin superar 1100px de lado mayor
+          const maxDim = 1100;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+          currentThumbnailBase64 = createThumbnail(canvas, 220, Math.round((220 * h) / w));
+
+          stopCamera();
+          showCapturedImage(resizedDataUrl);
+          analyzeCardWithGemini(resizedDataUrl.split(',')[1], 'image/jpeg');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function createThumbnail(sourceCanvas, thumbW, thumbH) {
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = thumbW;
+      thumbCanvas.height = thumbH;
+      const tCtx = thumbCanvas.getContext('2d');
+      tCtx.drawImage(sourceCanvas, 0, 0, thumbW, thumbH);
+      return thumbCanvas.toDataURL('image/jpeg', 0.72);
+    }
+
+    function showCapturedImage(dataUrl) {
+      const video = document.getElementById('cameraVideo');
+      const preview = document.getElementById('capturedPreview');
+
+      video.classList.add('hidden');
+      document.getElementById('cameraPlaceholder').classList.add('hidden');
+      document.getElementById('cardGuideOverlay').classList.add('hidden');
+      document.getElementById('captureBtn').classList.add('hidden');
+
+      preview.src = dataUrl;
+      preview.classList.remove('hidden');
+      document.getElementById('retakeBtn').classList.remove('hidden');
+    }
+
+    function resetScanner() {
+      hideResultCard();
+      startCamera();
+    }
+
+    function hideResultCard() {
+      document.getElementById('scanResultCard').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // RECONOCIMIENTO Y VALORACIÓN CON GEMINI API (ESTRUCTURADO + EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (error) {
+          if (attempt === maxRetries) throw error;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function analyzeCardWithGemini(base64Image, mimeType) {
+      const analyzingOverlay = document.getElementById('analyzingOverlay');
+      analyzingOverlay.classList.remove('hidden');
+
+      const selectedGame = document.getElementById('gameSelect').value;
+      const selectedCondition = document.getElementById('conditionSelect').value;
+
+      const prompt = `Analiza esta imagen de una carta coleccionable (TCG).
+Juego indicado por el usuario: "${selectedGame}".
+Estado/condición seleccionado: "${selectedCondition}".
+
+Identifica con la máxima precisión posible:
+1. Nombre exacto de la carta (incluyendo variantes como ex, V, VMAX, Alt Art, Leader, Foil, etc. si aplica).
+2. Juego/TCG al que pertenece (Pokémon TCG, One Piece TCG, Magic: The Gathering, Yu-Gi-Oh! o Disney Lorcana).
+3. Edición / Set oficial al que pertenece.
+4. Número o código impreso en la carta (ej. 025/165, OP01-016, LOB-001).
+5. Rareza exacta (ej. Illustration Rare, Secret Rare, Super Rare, Mythic Rare, Ultra Rare, Common, etc.).
+6. Idioma impreso en la carta (código corto como ES, EN, JP, FR, DE, IT).
+7. Observaciones visuales breves sobre centrado, esquinas y bordes visibles en la foto.
+8. Valor de mercado estimado en EUROS (€) para esa carta, idioma y estado (${selectedCondition}), tomando como referencia precios habituales de Cardmarket y ventas recientes en eBay.
+9. Precio mínimo y máximo habitual en últimas ventas recientes (€).
+10. Tendencia de precio ("Al alza", "Estable" o "A la baja").
+
+Responde exclusivamente siguiendo el esquema JSON solicitado.`;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Image
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              cardName: { type: "STRING" },
+              tcgGame: { type: "STRING" },
+              setName: { type: "STRING" },
+              cardNumber: { type: "STRING" },
+              rarity: { type: "STRING" },
+              language: { type: "STRING" },
+              visualConditionNotes: { type: "STRING" },
+              estimatedPriceEur: { type: "NUMBER" },
+              recentSalesMinEur: { type: "NUMBER" },
+              recentSalesMaxEur: { type: "NUMBER" },
+              priceTrend: { type: "STRING" }
+            },
+            required: [
+              "cardName",
+              "tcgGame",
+              "setName",
+              "cardNumber",
+              "rarity",
+              "language",
+              "visualConditionNotes",
+              "estimatedPriceEur",
+              "recentSalesMinEur",
+              "recentSalesMaxEur",
+              "priceTrend"
+            ]
+          }
+        }
+      };
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const result = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Respuesta vacía del modelo');
+        }
+
+        const data = JSON.parse(rawText);
+        populateScanResult(data, selectedCondition);
+        showToast('Carta identificada correctamente', 'success');
+      } catch (err) {
+        // Si no se pudo reconocer automáticamente, abrimos la ficha editable vacía para registro manual
+        populateScanResult({
+          cardName: "Carta no identificada (editar nombre)",
+          tcgGame: selectedGame === "Auto-detectar" ? "Pokémon TCG" : selectedGame,
+          setName: "Set desconocido",
+          cardNumber: "000/000",
+          rarity: "Desconocida",
+          language: "ES",
+          visualConditionNotes: "No se pudo completar el análisis automático. Revisa la iluminación o rellena los datos manualmente.",
+          estimatedPriceEur: 0.00,
+          recentSalesMinEur: 0.00,
+          recentSalesMaxEur: 0.00,
+          priceTrend: "Estable"
+        }, selectedCondition);
+        showToast('No se pudo leer con claridad; puedes editar los datos manualmente.', 'error');
+      } finally {
+        analyzingOverlay.classList.add('hidden');
+      }
+    }
+
+    function populateScanResult(data, defaultCondition) {
+      currentDetectedGame = data.tcgGame || "Pokémon TCG";
+      currentDetectedLang = (data.language || "ES").toUpperCase();
+
+      document.getElementById('resGameBadge').textContent = currentDetectedGame;
+      document.getElementById('resLangBadge').textContent = currentDetectedLang;
+
+      const trendBadge = document.getElementById('resTrendBadge');
+      const trend = data.priceTrend || "Estable";
+      trendBadge.textContent = trend;
+      trendBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full border ";
+      if (trend.toLowerCase().includes('alza')) {
+        trendBadge.className += "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+      } else if (trend.toLowerCase().includes('baja')) {
+        trendBadge.className += "bg-rose-500/15 text-rose-300 border-rose-500/30";
+      } else {
+        trendBadge.className += "bg-cyan-500/15 text-cyan-300 border-cyan-500/30";
+      }
+
+      const estPrice = Number(data.estimatedPriceEur || 0).toFixed(2);
+      const minP = formatEuro(data.recentSalesMinEur || 0);
+      const maxP = formatEuro(data.recentSalesMaxEur || 0);
+
+      document.getElementById('editPrice').value = estPrice;
+      document.getElementById('resPriceRange').textContent = `${minP} – ${maxP}`;
+      document.getElementById('editName').value = data.cardName || "";
+      document.getElementById('editSet').value = data.setName || "";
+      document.getElementById('editNumber').value = data.cardNumber || "";
+      document.getElementById('editRarity').value = data.rarity || "";
+      document.getElementById('editQty').value = 1;
+      document.getElementById('editCondition').value = defaultCondition;
+      document.getElementById('resVisualNotes').textContent = data.visualConditionNotes || "Sin observaciones.";
+
+      updateMarketLinks();
+
+      // Actualizar enlaces si el usuario edita nombre o número
+      document.getElementById('editName').oninput = updateMarketLinks;
+      document.getElementById('editNumber').oninput = updateMarketLinks;
+
+      const resultCard = document.getElementById('scanResultCard');
+      resultCard.classList.remove('hidden');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateMarketLinks() {
+      const name = document.getElementById('editName').value.trim();
+      const num = document.getElementById('editNumber').value.trim();
+      const query = encodeURIComponent(`${name} ${num}`.trim());
+
+      // Búsqueda directa en Cardmarket y ventas completadas (LH_Sold=1&LH_Complete=1) en eBay
+      let cmGamePath = "Pokemon";
+      if (currentDetectedGame.includes("One Piece")) cmGamePath = "OnePiece";
+      else if (currentDetectedGame.includes("Magic")) cmGamePath = "Magic";
+      else if (currentDetectedGame.includes("Yu-Gi-Oh")) cmGamePath = "YuGiOh";
+      else if (currentDetectedGame.includes("Lorcana")) cmGamePath = "Lorcana";
+
+      document.getElementById('linkCardmarket').href = `https://www.cardmarket.com/es/${cmGamePath}/Products/Search?searchString=${query}`;
+      document.getElementById('linkEbay').href = `https://www.ebay.es/sch/i.html?_nkw=${query}&LH_Sold=1&LH_Complete=1`;
+    }
+
+    // =========================================================================
+    // PERSISTENCIA EN LOCALSTORAGE Y GESTIÓN DE COLECCIÓN
+    // =========================================================================
+    function loadCollection() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        collection = saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        collection = [];
+      }
+    }
+
+    function persistCollection() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
+      } catch (e) {
+        showToast('Almacenamiento lleno. Exporta una copia JSON y libera espacio.', 'error');
+      }
+      updateHeaderStats();
+    }
+
+    function saveScannedCard() {
+      const name = document.getElementById('editName').value.trim();
+      if (!name) {
+        showToast('Introduce un nombre para la carta.', 'error');
+        return;
+      }
+
+      const set = document.getElementById('editSet').value.trim() || "Sin set";
+      const number = document.getElementById('editNumber').value.trim() || "-";
+      const rarity = document.getElementById('editRarity').value.trim() || "Común";
+      const condition = document.getElementById('editCondition').value;
+      const qty = Math.max(1, parseInt(document.getElementById('editQty').value, 10) || 1);
+      const price = Math.max(0, parseFloat(document.getElementById('editPrice').value) || 0);
+
+      const newCard = {
+        id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        game: currentDetectedGame,
+        set,
+        number,
+        rarity,
+        language: currentDetectedLang,
+        condition,
+        qty,
+        price,
+        thumbnail: currentThumbnailBase64,
+        createdAt: new Date().toISOString()
+      };
+
+      collection.unshift(newCard);
+      persistCollection();
+      showToast(`"${name}" añadida a tu colección`, 'success');
+      hideResultCard();
+    }
+
+    function changeCardQty(id, delta) {
+      const item = collection.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        collection = collection.filter(c => c.id !== id);
+        showToast(`Carta eliminada de la colección`, 'info');
+      }
+      persistCollection();
+      renderCollection();
+    }
+
+    function openEditModal(id) {
+      const item = collection.find(c => c.id === id);
+      if (!item) return;
+
+      document.getElementById('modalCardId').value = item.id;
+      document.getElementById('modalName').value = item.name;
+      document.getElementById('modalPrice').value = item.price.toFixed(2);
+      document.getElementById('modalQty').value = item.qty;
+      document.getElementById('modalCondition').value = item.condition;
+
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function saveEditedCard() {
+      const id = document.getElementById('modalCardId').value;
+      const item = collection.find(c => c.id === id);
+      if (!item) return;
+
+      const newName = document.getElementById('modalName').value.trim();
+      if (newName) item.name = newName;
+      item.price = Math.max(0, parseFloat(document.getElementById('modalPrice').value) || 0);
+      item.qty = Math.max(1, parseInt(document.getElementById('modalQty').value, 10) || 1);
+      item.condition = document.getElementById('modalCondition').value;
+
+      persistCollection();
+      renderCollection();
+      closeEditModal();
+      showToast('Carta actualizada', 'success');
+    }
+
+    function deleteCardFromModal() {
+      const id = document.getElementById('modalCardId').value;
+      collection = collection.filter(c => c.id !== id);
+      persistCollection();
+      renderCollection();
+      closeEditModal();
+      showToast('Carta eliminada', 'info');
+    }
+
+    function formatEuro(amount) {
+      return Number(amount || 0).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' €';
+    }
+
+    function updateHeaderStats() {
+      const totalCards = collection.reduce((acc, c) => acc + c.qty, 0);
+      const totalValue = collection.reduce((acc, c) => acc + (c.price * c.qty), 0);
+
+      document.getElementById('headerCount').textContent = `${totalCards} ${totalCards === 1 ? 'carta' : 'cartas'}`;
+      document.getElementById('headerTotal').textContent = formatEuro(totalValue);
+
+      document.getElementById('colTotalValue').textContent = formatEuro(totalValue);
+      document.getElementById('colTotalCards').textContent = `${totalCards} ${totalCards === 1 ? 'carta' : 'cartas'}`;
+      document.getElementById('colUniqueCards').textContent = `${collection.length} ${collection.length === 1 ? 'única' : 'únicas'}`;
+    }
+
+    function renderCollection() {
+      updateHeaderStats();
+      const listEl = document.getElementById('collectionList');
+      const emptyEl = document.getElementById('emptyCollectionState');
+
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const gameFilter = document.getElementById('filterGame').value;
+      const sort = document.getElementById('sortOrder').value;
+
+      let filtered = collection.filter(c => {
+        const matchesGame = gameFilter === 'ALL' || c.game === gameFilter;
+        const matchesQuery = !query ||
+          c.name.toLowerCase().includes(query) ||
+          c.set.toLowerCase().includes(query) ||
+          c.number.toLowerCase().includes(query);
+        return matchesGame && matchesQuery;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === 'value_desc') return (b.price * b.qty) - (a.price * a.qty);
+        if (sort === 'value_asc') return (a.price * a.qty) - (b.price * b.qty);
+        if (sort === 'name_asc') return a.name.localeCompare(b.name);
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered.map(card => {
+        const subtotal = formatEuro(card.price * card.qty);
+        const unitPrice = formatEuro(card.price);
+        const thumbHtml = card.thumbnail
+          ? `<img src="${card.thumbnail}" alt="${escapeHtml(card.name)}" class="w-16 h-22 object-cover rounded-xl border border-slate-700 shrink-0 bg-surface-950" />`
+          : `<div class="w-16 h-22 rounded-xl border border-slate-700 bg-surface-800 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">TCG</div>`;
+
+        return `
+          <article class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3 flex gap-3 items-center shadow-md">
+            ${thumbHtml}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(card.name)}</h3>
+                <button onclick="openEditModal('${card.id}')" class="p-1.5 rounded-lg bg-surface-800 text-slate-400 hover:text-white shrink-0" title="Editar">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
+              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(card.game)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-800 text-slate-300">${escapeHtml(card.condition.split(' ')[0])}</span>
+              </div>
+
+              <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800/80">
+                <div>
+                  <span class="text-sm font-extrabold text-emerald-400">${subtotal}</span>
+                  ${card.qty > 1 ? `<span class="text-[10px] text-slate-400 ml-1">(${unitPrice}/u)</span>` : ''}
+                </div>
+
+                <!-- Controles de cantidad -->
+                <div class="flex items-center gap-1.5 bg-surface-800 border border-slate-700/80 rounded-xl p-0.5">
+                  <button onclick="changeCardQty('${card.id}', -1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">−</button>
+                  <span class="text-xs font-extrabold text-white px-1.5">${card.qty}</span>
+                  <button onclick="changeCardQty('${card.id}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:bg-surface-700 font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // RESUMEN, ESTADÍSTICAS Y EXPORTACIÓN (CSV / JSON)
+    // =========================================================================
+    function renderSummary() {
+      const breakdownEl = document.getElementById('gameBreakdownList');
+      const topEl = document.getElementById('topCardsList');
+
+      if (collection.length === 0) {
+        breakdownEl.innerHTML = '<p class="text-xs text-slate-500">No hay datos registrados todavía.</p>';
+        topEl.innerHTML = '<p class="text-xs text-slate-500">Añade cartas para ver tu ranking.</p>';
+        return;
+      }
+
+      // Agrupar por juego
+      const byGame = {};
+      let grandTotal = 0;
+      collection.forEach(c => {
+        const val = c.price * c.qty;
+        grandTotal += val;
+        if (!byGame[c.game]) byGame[c.game] = { count: 0, value: 0 };
+        byGame[c.game].count += c.qty;
+        byGame[c.game].value += val;
+      });
+
+      breakdownEl.innerHTML = Object.entries(byGame)
+        .sort((a, b) => b[1].value - a[1].value)
+        .map(([game, stats]) => {
+          const pct = grandTotal > 0 ? Math.round((stats.value / grandTotal) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-bold text-slate-200">${escapeHtml(game)} <span class="text-slate-400 font-normal">(${stats.count})</span></span>
+                <span class="font-extrabold text-emerald-400">${formatEuro(stats.value)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      // Top 5 por precio unitario
+      const top5 = [...collection]
+        .sort((a, b) => b.price - a.price)
+        .slice(0, 5);
+
+      topEl.innerHTML = top5.map((c, idx) => `
+        <div class="flex items-center justify-between bg-surface-850 border border-slate-800 rounded-2xl p-2.5 gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(c.name)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(c.game)} · ${escapeHtml(c.set)}</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-emerald-400 shrink-0">${formatEuro(c.price)}</span>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (collection.length === 0) {
+        showToast('No hay cartas para exportar', 'error');
+        return;
+      }
+
+      const headers = ['Nombre', 'Juego', 'Set', 'Numero', 'Rareza', 'Idioma', 'Estado', 'Cantidad', 'Precio_Unitario_EUR', 'Valor_Total_EUR', 'Fecha_Registro'];
+      const rows = collection.map(c => [
+        `"${(c.name || '').replace(/"/g, '""')}"`,
+        `"${(c.game || '').replace(/"/g, '""')}"`,
+        `"${(c.set || '').replace(/"/g, '""')}"`,
+        `"${(c.number || '').replace(/"/g, '""')}"`,
+        `"${(c.rarity || '').replace(/"/g, '""')}"`,
+        `"${(c.language || '').replace(/"/g, '""')}"`,
+        `"${(c.condition || '').replace(/"/g, '""')}"`,
+        c.qty,
+        c.price.toFixed(2).replace('.', ','),
+        (c.price * c.qty).toFixed(2).replace('.', ','),
+        `"${c.createdAt || ''}"`
+      ].join(';'));
+
+      // BOM UTF-8 para que Excel abra acentos y símbolos € directamente
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      downloadFile(csvContent, `TCG_Lens_Vault_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Archivo CSV descargado', 'success');
+    }
+
+    function exportJSON() {
+      if (collection.length === 0) {
+        showToast('No hay cartas para exportar', 'error');
+        return;
+      }
+      const jsonStr = JSON.stringify(collection, null, 2);
+      downloadFile(jsonStr, `TCG_Lens_Vault_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('Copia JSON exportada', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+          collection = parsed;
+          persistCollection();
+          renderCollection();
+          renderSummary();
+          showToast(`Importadas ${collection.length} cartas correctamente`, 'success');
+        } catch (err) {
+          showToast('El archivo JSON no es válido', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
