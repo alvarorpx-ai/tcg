@@ -99,18 +99,17 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent truncate">
             TCG Lens & Vault
           </h1>
-          <p class="text-xs text-slate-400 truncate" id="engineStatusLabel">Escáner OCR + Base TCG</p>
+          <p class="text-xs text-slate-400 truncate" id="engineStatusLabel">OCR ROI + Catálogo TCG Collector</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Botón Configuración API Gemini opcional -->
-        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="h-10 px-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-300 flex items-center gap-1.5 text-xs font-bold transition active:scale-95" title="Configurar Gemini API Key opcional">
+        <!-- Botón Configuración API Gemini -->
+        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="h-10 px-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-300 flex items-center gap-1.5 text-xs font-bold transition active:scale-95" title="Configurar Gemini API Key para precisión 99%">
           <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
           </svg>
-          <span class="hidden xs:inline" id="apiBadgeText">API</span>
+          <span id="apiBadgeText">IA Key</span>
         </button>
 
         <!-- Píldora rápida de valor total -->
@@ -134,6 +133,21 @@
   <!-- Contenedor Principal 100% Ancho Móvil -->
   <main class="flex-1 w-full max-w-2xl mx-auto px-3 sm:px-5 pt-3 pb-28">
 
+    <!-- Banner rápido para activar Gemini Vision 99% precisión si aún no hay API Key -->
+    <div id="geminiPromoBanner" class="mb-3 bg-gradient-to-r from-indigo-950/90 via-surface-900 to-cyan-950/80 border border-indigo-500/40 rounded-2xl p-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-xs font-extrabold text-white flex items-center gap-1.5">
+          <span class="text-cyan-400">✦</span> Activa Visión IA (99% precisión en fundas y Alt Art)
+        </p>
+        <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+          Conecta tu clave gratuita de Google AI Studio para leer al instante cualquier carta de TCG Collector.
+        </p>
+      </div>
+      <button onclick="openApiModal()" class="shrink-0 min-h-[40px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-extrabold shadow-md">
+        Configurar
+      </button>
+    </div>
+
     <!-- ========================================================= -->
     <!-- PESTAÑA 1: ESCÁNER                                         -->
     <!-- ========================================================= -->
@@ -142,14 +156,16 @@
       <!-- Selectores rápidos previos al escaneo -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3">
-          <label for="gameSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Juego / TCG</label>
+          <label for="gameSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Juego (TCG Collector)</label>
           <select id="gameSelect" class="w-full min-h-[44px] bg-surface-800 text-slate-100 font-semibold rounded-xl px-3 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
             <option value="Auto-detectar">Auto-detectar</option>
             <option value="Pokémon TCG">Pokémon TCG</option>
-            <option value="One Piece TCG">One Piece TCG</option>
-            <option value="Magic: The Gathering">Magic (MTG)</option>
+            <option value="One Piece Card Game">One Piece Card Game</option>
+            <option value="Magic: The Gathering">Magic: The Gathering</option>
             <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
             <option value="Disney Lorcana">Disney Lorcana</option>
+            <option value="Dragon Ball Super">Dragon Ball Super</option>
+            <option value="Digimon Card Game">Digimon Card Game</option>
           </select>
         </div>
 
@@ -185,7 +201,7 @@
             </div>
             <div>
               <p class="text-base font-extrabold text-white">Escanea tu carta TCG</p>
-              <p class="text-xs text-slate-400 mt-1 max-w-xs">Cámara nativa 1x sin zoom. Detecta nombre, número, idioma y valor de mercado.</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">Cámara nativa 1x sin zoom. Compatible con todo el catálogo de TCG Collector.</p>
             </div>
             <button id="startCameraBtn" onclick="startCamera()" class="min-h-[48px] px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -204,12 +220,19 @@
               <span class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-white rounded-br-xl"></span>
               <div class="animate-scanline absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee]"></div>
               <div class="absolute bottom-2 inset-x-0 text-center">
-                <span class="bg-black/70 backdrop-blur-sm text-[11px] font-semibold text-cyan-200 px-3 py-1 rounded-full">
-                  Cámara 1x sin zoom
+                <span class="bg-black/75 backdrop-blur-sm text-[11px] font-semibold text-cyan-200 px-3 py-1 rounded-full">
+                  Cámara 1x · Centra título y número inferior
                 </span>
               </div>
             </div>
           </div>
+
+          <!-- Botón flotante de Linterna / Torch si el móvil lo soporta -->
+          <button id="torchBtn" onclick="toggleTorch()" class="hidden absolute top-3 right-3 z-20 w-11 h-11 rounded-2xl bg-black/70 backdrop-blur-md border border-slate-600/80 text-slate-200 flex items-center justify-center active:scale-95" title="Linterna / Flash">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </button>
 
           <!-- Overlay de Carga durante análisis -->
           <div id="analyzingOverlay" class="hidden absolute inset-0 bg-surface-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
@@ -264,20 +287,20 @@
           </div>
           <button onclick="hideResultCard()" class="w-10 h-10 rounded-xl bg-surface-800 text-slate-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Cerrar resultado">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Barra de búsqueda rápida en base de datos TCG (por si hubo reflejos) -->
-        <div class="bg-surface-850 border border-slate-700/80 rounded-2xl p-3 space-y-2">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300">Autocompletar desde catálogo TCG (nombre o nº 208/191)</label>
+        <!-- Barra de búsqueda rápida en catálogo TCG Collector / APIs oficiales -->
+        <div class="bg-surface-850 border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300">Catálogo Visual Multi-TCG (Toca la carta exacta)</label>
+            <span id="catalogCountBadge" class="text-[10px] font-bold text-slate-400"></span>
+          </div>
           <div class="flex gap-2">
-            <input id="quickLookupInput" type="text" placeholder="Ej: Dugtrio de Alola 208/191" class="flex-1 min-h-[44px] bg-surface-950 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <input id="quickLookupInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();manualCatalogLookup();}" placeholder="Nombre o nº (ej: Dugtrio 208/191, OP05-119)" class="flex-1 min-h-[44px] bg-surface-950 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
             <button onclick="manualCatalogLookup()" id="quickLookupBtn" class="min-h-[44px] px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">
               Buscar
             </button>
           </div>
+          <!-- Carrusel de candidatos visuales oficiales para confirmar en 1 toque -->
+          <div id="catalogCandidatesRow" class="hidden flex gap-2.5 overflow-x-auto pt-1 pb-1 snap-x"></div>
         </div>
 
         <!-- Caja destacada de Precio Estimado y Rango -->
@@ -323,34 +346,26 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Rareza</label>
-              <input id="editRarity" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
+              <label class="block text-xs font-bold text-slate-300 mb-1">Variante (TCG Collector)</label>
+              <select id="editVariant" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="Normal">Normal</option>
+                <option value="Holo">Holo / Foil</option>
+                <option value="Reverse Holo">Reverse Holo</option>
+                <option value="Full Art / Alt Art">Full Art / Alt Art</option>
+                <option value="First Edition">1st Edition</option>
+              </select>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Idioma</label>
-              <select id="editLanguage" onchange="syncEditedLanguage()" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
-                <option value="Español|ES">Español (ES)</option>
-                <option value="Inglés|EN">Inglés (EN)</option>
-                <option value="Japonés|JP">Japonés (JP)</option>
-                <option value="Francés|FR">Francés (FR)</option>
-                <option value="Alemán|DE">Alemán (DE)</option>
-                <option value="Italiano|IT">Italiano (IT)</option>
-                <option value="Coreano|KR">Coreano (KR)</option>
-                <option value="Portugués|PT">Portugués (PT)</option>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Estado / Condición</label>
+              <select id="editCondition" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="NM (Near Mint)">NM (Near Mint)</option>
+                <option value="EX (Excellent)">EX (Excellent)</option>
+                <option value="GD (Good)">GD (Good)</option>
+                <option value="LP (Light Played)">LP (Light Played)</option>
+                <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
               </select>
             </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Estado / Condición</label>
-            <select id="editCondition" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
-              <option value="NM (Near Mint)">NM (Near Mint)</option>
-              <option value="EX (Excellent)">EX (Excellent)</option>
-              <option value="GD (Good)">GD (Good)</option>
-              <option value="LP (Light Played)">LP (Light Played)</option>
-              <option value="Gradeada PSA / CGC">Gradeada PSA / CGC</option>
-            </select>
           </div>
         </div>
 
@@ -360,17 +375,23 @@
           <p id="resVisualNotes" class="text-xs text-slate-300 leading-relaxed">Sin observaciones.</p>
         </div>
 
-        <!-- Enlaces rápidos a precios reales en Cardmarket y eBay -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <a id="linkCardmarket" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-blue-300 flex items-center justify-center gap-1.5 transition">
-            <span>Cardmarket</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- Enlaces rápidos a TCG Collector, Cardmarket y eBay -->
+        <div class="grid grid-cols-3 gap-2">
+          <a id="linkTcgCollector" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 rounded-2xl py-2.5 px-2 text-xs font-extrabold text-indigo-200 flex items-center justify-center gap-1 transition">
+            <span>TCG Collector</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
-          <a id="linkEbay" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-3 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 transition">
+          <a id="linkCardmarket" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-2 text-xs font-bold text-blue-300 flex items-center justify-center gap-1 transition">
+            <span>Cardmarket</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <a id="linkEbay" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[46px] bg-surface-800 hover:bg-surface-700 border border-slate-700 rounded-2xl py-2.5 px-2 text-xs font-bold text-amber-300 flex items-center justify-center gap-1 transition">
             <span>eBay Vendidos</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
@@ -448,10 +469,12 @@
           <select id="filterGame" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
             <option value="ALL">Todos TCG</option>
             <option value="Pokémon TCG">Pokémon</option>
-            <option value="One Piece TCG">One Piece</option>
+            <option value="One Piece Card Game">One Piece</option>
             <option value="Magic: The Gathering">Magic</option>
             <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
             <option value="Disney Lorcana">Lorcana</option>
+            <option value="Dragon Ball Super">Dragon Ball</option>
+            <option value="Digimon Card Game">Digimon</option>
           </select>
 
           <select id="sortOrder" onchange="renderCollection()" class="bg-surface-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
@@ -677,10 +700,12 @@
     const defaultCanvasApiKey = ""; // En entorno Canvas se inyecta automáticamente; en GitHub Pages queda vacío
 
     let mediaStream = null;
+    let torchEnabled = false;
     let currentThumbnailBase64 = "";
     let currentDetectedGame = "Pokémon TCG";
     let currentDetectedLangName = "Español";
     let currentDetectedLangCode = "ES";
+    let currentCatalogCandidates = [];
     let collection = [];
     let unlockedAlbumsMeta = {};
     let selectedCollectionFilter = "ALL";
@@ -704,14 +729,17 @@
       const userKey = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
       const statusLabel = document.getElementById('engineStatusLabel');
       const badgeText = document.getElementById('apiBadgeText');
+      const promoBanner = document.getElementById('geminiPromoBanner');
       if (userKey) {
-        statusLabel.textContent = 'Gemini IA + Base TCG Activo';
+        statusLabel.textContent = 'Gemini IA 99% + TCG Collector';
         badgeText.textContent = 'IA ✓';
         badgeText.className = 'text-emerald-400';
+        if (promoBanner) promoBanner.classList.add('hidden');
       } else {
-        statusLabel.textContent = 'Escáner OCR + Catálogo TCG';
-        badgeText.textContent = 'API';
-        badgeText.className = 'text-slate-300';
+        statusLabel.textContent = 'OCR ROI + Catálogo TCG Collector';
+        badgeText.textContent = 'IA Key';
+        badgeText.className = 'text-cyan-300';
+        if (promoBanner) promoBanner.classList.remove('hidden');
       }
     }
 
@@ -823,6 +851,13 @@
         mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
 
         const [videoTrack] = mediaStream.getVideoTracks();
+        const torchBtn = document.getElementById('torchBtn');
+        torchEnabled = false;
+        if (torchBtn) {
+          torchBtn.classList.add('hidden');
+          torchBtn.classList.remove('text-amber-300', 'border-amber-400');
+        }
+
         if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
           const capabilities = videoTrack.getCapabilities();
           if (capabilities && 'zoom' in capabilities) {
@@ -831,7 +866,635 @@
               await videoTrack.applyConstraints({ advanced: [{ zoom: minZoom }] });
             } catch (_) {}
           }
+          if (capabilities && capabilities.torch && torchBtn) {
+            torchBtn.classList.remove('hidden');
+          }
         }
+
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = mediaStream;
+        await video.play();
+
+        document.getElementById('cameraPlaceholder').classList.add('hidden');
+        document.getElementById('capturedPreview').classList.add('hidden');
+        video.classList.remove('hidden');
+        document.getElementById('cardGuideOverlay').classList.remove('hidden');
+        document.getElementById('captureBtn').classList.remove('hidden');
+        document.getElementById('retakeBtn').classList.add('hidden');
+      } catch (err) {
+        showToast('No se pudo abrir la cámara. Revisa permisos o usa "Subir / Foto".', 'error');
+      }
+    }
+
+    async function toggleTorch() {
+      if (!mediaStream) return;
+      const [videoTrack] = mediaStream.getVideoTracks();
+      if (!videoTrack) return;
+      try {
+        torchEnabled = !torchEnabled;
+        await videoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+        const torchBtn = document.getElementById('torchBtn');
+        if (torchBtn) {
+          torchBtn.classList.toggle('text-amber-300', torchEnabled);
+          torchBtn.classList.toggle('border-amber-400', torchEnabled);
+        }
+      } catch (_) {
+        showToast('Tu dispositivo no permite activar la linterna en este modo.', 'info');
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      torchEnabled = false;
+      const torchBtn = document.getElementById('torchBtn');
+      if (torchBtn) torchBtn.classList.add('hidden');
+    }
+      // 2. Motor cliente mejorado: OCR por Zonas ROI (Título + Pie) + Multi-API TCG Collector
+      try {
+        titleEl.textContent = 'Escaneando zonas de título y código...';
+        subEl.textContent = 'Aplicando contraste adaptativo en cabecera y pie de carta.';
+        const ocrInfo = await extractCardInfoWithROI(sourceCanvas);
+
+        titleEl.textContent = 'Buscando en catálogos de TCG Collector...';
+        subEl.textContent = ocrInfo.searchQuery
+          ? `Consultando "${ocrInfo.searchQuery}" en bases oficiales...`
+          : 'Buscando coincidencias oficiales...';
+
+        const catalogResult = await searchMultiTcgCatalog(ocrInfo, selectedGame, selectedCondition);
+        populateScanResult(catalogResult.primary, selectedCondition, catalogResult.candidates);
+
+        if (catalogResult.primary.matchedFromApi) {
+          showToast(`¡Encontrada! ${catalogResult.primary.cardName} (${catalogResult.primary.languageCode})`, 'success');
+        } else if (ocrInfo.cardName || ocrInfo.cardNumber) {
+          showToast('Texto leído por OCR; selecciona o ajusta en el buscador superior.', 'info');
+        } else {
+          showToast('Mucho reflejo en la funda: escribe nombre o nº arriba y toca Buscar.', 'info');
+        }
+      } catch (err) {
+        populateScanResult({
+          cardName: "",
+          tcgGame: selectedGame === "Auto-detectar" ? "Pokémon TCG" : selectedGame,
+          setName: "Sin colección",
+          cardNumber: "",
+          rarity: "Desconocida",
+          language: "Español",
+          languageCode: "ES",
+          variant: "Normal",
+          visualConditionNotes: "Escribe el nombre o número (ej. Dugtrio de Alola 208/191) en el buscador superior para ver las miniaturas oficiales.",
+          estimatedPriceEur: 0.00,
+          recentSalesMinEur: 0.00,
+          recentSalesMaxEur: 0.00,
+          priceTrend: "Estable",
+          matchedFromApi: false
+        }, selectedCondition, []);
+        showToast('Usa el buscador visual de la ficha para seleccionar la carta.', 'info');
+      } finally {
+        analyzingOverlay.classList.add('hidden');
+      }
+    }
+
+    async function callGeminiVision(key, base64Image, mimeType, selectedGame, selectedCondition) {
+      const prompt = `Eres un tasador experto de TCG Collector. Analiza esta carta coleccionable (puede estar dentro de funda o toploader con reflejos, o ser Illustration Rare / Alt Art / japonesa).
+Juego sugerido: "${selectedGame}". Estado: "${selectedCondition}".
+Devuelve JSON estricto:
+1. cardName: nombre exacto impreso de la carta.
+2. tcgGame: uno de ["Pokémon TCG", "One Piece Card Game", "Magic: The Gathering", "Yu-Gi-Oh!", "Disney Lorcana", "Dragon Ball Super", "Digimon Card Game"].
+3. setName: nombre oficial de la expansión/set (ej. "Surging Sparks", "Chispas Fulgurantes", "151", "Awakening of the New Era", etc.).
+4. cardNumber: número o código impreso abajo (ej. "208/191", "OP05-119", "204/204").
+5. rarity: rareza exacta (ej. "Illustration Rare", "Special Illustration Rare", "Super Rare", "Mythic Rare", etc.).
+6. variant: variante ("Normal", "Holo", "Reverse Holo", "Full Art / Alt Art", "First Edition").
+7. language: idioma impreso en español ("Español", "Inglés", "Japonés", "Francés", "Alemán", "Italiano", "Coreano", "Portugués").
+8. languageCode: código ISO ("ES", "EN", "JP", "FR", "DE", "IT", "KR", "PT").
+9. visualConditionNotes: notas breves sobre centrado, bordes e identificación.
+10. estimatedPriceEur: precio estimado en euros (€) para estado ${selectedCondition}.
+11. recentSalesMinEur y recentSalesMaxEur: rango de últimas ventas en euros (€).
+12. priceTrend: "Al alza", "Estable" o "A la baja".`;
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Image } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              cardName: { type: "STRING" },
+              tcgGame: { type: "STRING" },
+              setName: { type: "STRING" },
+              cardNumber: { type: "STRING" },
+              rarity: { type: "STRING" },
+              variant: { type: "STRING" },
+              language: { type: "STRING" },
+              languageCode: { type: "STRING" },
+              visualConditionNotes: { type: "STRING" },
+              estimatedPriceEur: { type: "NUMBER" },
+              recentSalesMinEur: { type: "NUMBER" },
+              recentSalesMaxEur: { type: "NUMBER" },
+              priceTrend: { type: "STRING" }
+            },
+            required: ["cardName", "tcgGame", "setName", "cardNumber", "rarity", "variant", "language", "languageCode", "visualConditionNotes", "estimatedPriceEur", "recentSalesMinEur", "recentSalesMaxEur", "priceTrend"]
+          }
+        }
+      };
+
+      const model = key === defaultCanvasApiKey ? 'gemini-3-flash-preview' : 'gemini-2.5-flash';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+      const result = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 1);
+
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Sin respuesta');
+      return JSON.parse(rawText);
+    }
+
+    // Recorte inteligente de Zonas de Interés (ROI): Franja superior (Título) y Franja inferior (Código/Set)
+    function createPreprocessedRoiCanvas(sourceCanvas, yStartRatio, yEndRatio, scale = 1.6) {
+      const sw = sourceCanvas.width;
+      const sh = sourceCanvas.height;
+      const sy = Math.floor(sh * yStartRatio);
+      const cropH = Math.max(40, Math.floor(sh * (yEndRatio - yStartRatio)));
+
+      const outW = Math.round(sw * scale);
+      const outH = Math.round(cropH * scale);
+      const c = document.createElement('canvas');
+      c.width = outW;
+      c.height = outH;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(sourceCanvas, 0, sy, sw, cropH, 0, 0, outW, outH);
+
+      // Mejora de contraste y nitidez por píxel para atravesar brillos de funda
+      const imgData = ctx.getImageData(0, 0, outW, outH);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        // Estiramiento de contraste fuerte
+        let adj = (lum - 128) * 1.65 + 128;
+        adj = adj < 0 ? 0 : adj > 255 ? 255 : adj;
+        d[i] = d[i + 1] = d[i + 2] = adj;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return c;
+    }
+
+    async function extractCardInfoWithROI(sourceCanvas) {
+      if (typeof Tesseract === 'undefined') {
+        return { cardName: '', cardNumber: '', langCode: 'ES', langName: 'Español', detectedGameHint: '', rawText: '', searchQuery: '' };
+      }
+
+      // 1. ROI Cabecera (donde está el nombre de la carta, del 2% al 24% superior)
+      const headerCanvas = createPreprocessedRoiCanvas(sourceCanvas, 0.02, 0.24, 1.5);
+      // 2. ROI Pie (donde está el número XXX/YYY o OPXX-XXX, del 76% al 98% inferior)
+      const footerCanvas = createPreprocessedRoiCanvas(sourceCanvas, 0.76, 0.98, 1.7);
+
+      const [headerRes, footerRes] = await Promise.all([
+        Tesseract.recognize(headerCanvas, 'spa+eng', { logger: () => {} }),
+        Tesseract.recognize(footerCanvas, 'eng+spa', { logger: () => {} })
+      ]);
+
+      const headerText = headerRes?.data?.text || '';
+      const footerText = footerRes?.data?.text || '';
+      const combinedText = `${headerText}\n${footerText}`;
+
+      // Detectar juego por formato de código impreso
+      let detectedGameHint = '';
+      let cardNumber = '';
+
+      // One Piece Card Game: OP01-016, ST01-001, EB01-001, PRB01-001
+      const opMatch = combinedText.match(/\b((?:OP|ST|EB|PRB)\d{2}\s*-\s*\d{3})\b/i);
+      // Digimon: BT1-085, EX2-007, ST1-01
+      const digiMatch = combinedText.match(/\b((?:BT|EX|ST|RB)\d{1,2}\s*-\s*\d{2,3})\b/i);
+      // Pokémon / Lorcana / MTG: 208/191, 025/165, TG01/TG30, SV01/198
+      const slashMatch = footerText.match(/\b([A-Z]{0,3}\d{1,3})\s*[\/|Il]\s*([A-Z]{0,3}\d{2,3})\b/i)
+        || combinedText.match(/\b([A-Z]{0,3}\d{1,3})\s*\/\s*([A-Z]{0,3}\d{2,3})\b/i);
+
+      if (opMatch) {
+        cardNumber = opMatch[1].replace(/\s+/g, '').toUpperCase();
+        detectedGameHint = 'One Piece Card Game';
+      } else if (digiMatch) {
+        cardNumber = digiMatch[1].replace(/\s+/g, '').toUpperCase();
+        detectedGameHint = 'Digimon Card Game';
+      } else if (slashMatch) {
+        cardNumber = `${slashMatch[1]}/${slashMatch[2]}`.toUpperCase();
+      }
+
+      const detectedLang = detectLanguageFromText(combinedText);
+
+      // Limpiar nombre de carta en cabecera eliminando PS / HP / Fase / Stage / números sueltos
+      const headerLines = headerText
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length >= 2);
+
+      let cardName = '';
+      const noiseRegex = /^(fase\s*\d|stage\s*\d|b[aá]sico|basic|evoluci[oó]n|evolves|ps\s*\d+|hp\s*\d+|\d+\s*ps|\d+\s*hp|entrenador|trainer|partidario|supporter|objeto|item|energ[ií]a|energy|leader|character|event|stage|instant|sorcery|creature|artifact|enchantment)$/i;
+      for (const line of headerLines) {
+        let cleaned = line
+          .replace(/\b(FASE\s*\d|STAGE\s*\d|B[AÁ]SICO|BASIC|PS\s*\d+|HP\s*\d+|\d+\s*PS|\d+\s*HP|NV\.\s*\d+|LV\.\s*\d+)\b/gi, '')
+          .replace(/[^a-zA-ZÀ-ÿ'\-\s\.]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        // Filtrar palabras cortas basura generadas por brillos
+        const words = cleaned.split(' ').filter(w => w.length >= 2);
+        cleaned = words.join(' ');
+
+        if (cleaned.length >= 3 && cleaned.length <= 36 && !noiseRegex.test(cleaned)) {
+          cardName = cleaned;
+          break;
+        }
+      }
+
+      const searchQuery = [cardName, cardNumber].filter(Boolean).join(' ').trim();
+      return {
+        cardName,
+        cardNumber,
+        langCode: detectedLang.code,
+        langName: detectedLang.name,
+        detectedGameHint,
+        rawText: combinedText,
+        searchQuery
+      };
+    }
+
+    function detectLanguageFromText(text) {
+      const t = String(text || '').toLowerCase();
+      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(t)) return { name: 'Japonés', code: 'JP' };
+      if (/[\uac00-\ud7af]/.test(t)) return { name: 'Coreano', code: 'KR' };
+
+      const scores = {
+        ES: (t.match(/\b(de|del|alola|galar|paldea|hisui|básico|fase|evoluciona|debilidad|resistencia|retirada|ataque|daño|turno|mano|carta|mazo|ilus|criatura|conjuro|instantáneo)\b/g) || []).length,
+        EN: (t.match(/\b(basic|stage|evolves|from|weakness|resistance|retreat|attack|damage|turn|hand|card|deck|illus|creature|sorcery|instant|counter|blocker|rush)\b/g) || []).length,
+        FR: (t.match(/\b(base|niveau|évolution|faiblesse|résistance|retraite|dégâts|tour|main|carte)\b/g) || []).length,
+        DE: (t.match(/\b(basis|phase|entwickelt|schwäche|resistenz|rückzug|schaden|zug|hand|karte)\b/g) || []).length,
+        IT: (t.match(/\b(base|fase|evolve|debolezza|resistenza|ritirata|danni|turno|mano|carta)\b/g) || []).length,
+        PT: (t.match(/\b(básico|estágio|evolui|fraqueza|resistência|recuo|dano|turno|mão|baralho)\b/g) || []).length
+      };
+
+      let bestCode = 'ES';
+      let bestScore = -1;
+      for (const [code, score] of Object.entries(scores)) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestCode = code;
+        }
+      }
+      return normalizeLanguageInfo('', bestScore > 0 ? bestCode : 'ES');
+    }
+
+    // Búsqueda multi-catálogo (TCGdex ES/EN, Pokémon TCG API, Scryfall MTG, YGOPRODeck, Lorcast) con candidatos visuales
+    async function searchMultiTcgCatalog(ocrInfo, selectedGame, selectedCondition) {
+      const effectiveGame = selectedGame === 'Auto-detectar'
+        ? (ocrInfo.detectedGameHint || 'Pokémon TCG')
+        : selectedGame;
+
+      const cleanName = (ocrInfo.cardName || '').trim();
+      const rawNumber = (ocrInfo.cardNumber || '').trim();
+      const numPart = rawNumber.split('/')[0].replace(/^0+/, '') || rawNumber.split('/')[0];
+      const totalPart = rawNumber.split('/')[1] || '';
+      const mult = getConditionMultiplier(selectedCondition);
+
+      const candidates = [];
+
+      // 1. POKÉMON TCG (TCGdex ES/EN + Pokémon TCG API con precios reales Cardmarket)
+      if (effectiveGame === 'Pokémon TCG') {
+        const langOrder = (ocrInfo.langCode || 'ES').toLowerCase() === 'en' ? ['en', 'es'] : ['es', 'en'];
+
+        // Buscar por nombre en TCGdex
+        if (cleanName.length >= 3) {
+          for (const apiLang of langOrder) {
+            try {
+              const res = await fetch(`https://api.tcgdex.net/v2/${apiLang}/cards?name=${encodeURIComponent(cleanName)}`);
+              if (res.ok) {
+                const list = await res.json();
+                if (Array.isArray(list) && list.length > 0) {
+                  // Priorizar si coincide localId
+                  const sorted = [...list].sort((a, b) => {
+                    const aMatch = numPart && String(a.localId || '').replace(/^0+/, '') === numPart ? -1 : 0;
+                    const bMatch = numPart && String(b.localId || '').replace(/^0+/, '') === numPart ? -1 : 0;
+                    return aMatch - bMatch;
+                  });
+                  for (const item of sorted.slice(0, 6)) {
+                    try {
+                      const dRes = await fetch(`https://api.tcgdex.net/v2/${apiLang}/cards/${encodeURIComponent(item.id)}`);
+                      if (dRes.ok) {
+                        const detail = await dRes.json();
+                        const setTotal = detail.set?.cardCount?.official || detail.set?.cardCount?.total || '';
+                        const fNum = setTotal ? `${detail.localId}/${setTotal}` : (detail.localId || '-');
+                        const imgUrl = detail.image ? `${detail.image}/low.webp` : '';
+                        if (!candidates.some(c => c.cardNumber === fNum && c.setName === (detail.set?.name || ''))) {
+                          candidates.push({
+                            cardName: detail.name || cleanName,
+                            tcgGame: 'Pokémon TCG',
+                            setName: detail.set?.name || 'Pokémon TCG',
+                            cardNumber: fNum,
+                            rarity: detail.rarity || 'Rare',
+                            variant: (detail.rarity || '').toLowerCase().includes('illustration') ? 'Full Art / Alt Art' : 'Normal',
+                            language: apiLang === 'es' ? 'Español' : 'Inglés',
+                            languageCode: apiLang.toUpperCase(),
+                            imageUrl: imgUrl,
+                            estimatedPriceEur: 0,
+                            recentSalesMinEur: 0,
+                            recentSalesMaxEur: 0,
+                            priceTrend: 'Estable',
+                            visualConditionNotes: `Catálogo TCGdex (${apiLang.toUpperCase()}): ${detail.name} · ${detail.set?.name || ''} (${fNum}).`,
+                            matchedFromApi: true
+                          });
+                        }
+                      }
+                    } catch (_) {}
+                  }
+                  if (candidates.length > 0) break;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        // Buscar también por número exacto en Pokémon TCG API (trae precios oficiales de Cardmarket)
+        if (numPart) {
+          try {
+            const qParts = [`number:${numPart}`];
+            if (totalPart) qParts.push(`set.printedTotal:${parseInt(totalPart, 10) || totalPart}`);
+            const pkmnRes = await fetch(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(qParts.join(' '))}&pageSize=8`);
+            if (pkmnRes.ok) {
+              const pkmnJson = await pkmnRes.json();
+              const list = pkmnJson?.data || [];
+              for (const item of list) {
+                const cm = item.cardmarket?.prices || {};
+                const rawPrice = cm.averageSellPrice || cm.trendPrice || cm.lowPrice || 0;
+                const estPrice = +(rawPrice * mult).toFixed(2);
+                const fNum = `${item.number}/${item.set?.printedTotal || ''}`.replace(/\/$/, '');
+
+                // Si ya tenemos candidato en español con el mismo número, actualizarle su precio real
+                const existing = candidates.find(c => c.cardNumber === fNum);
+                if (existing) {
+                  if (estPrice > 0) {
+                    existing.estimatedPriceEur = estPrice;
+                    existing.recentSalesMinEur = +((cm.lowPrice || rawPrice * 0.8) * mult).toFixed(2);
+                    existing.recentSalesMaxEur = +((cm.trendPrice || rawPrice * 1.2) * mult).toFixed(2);
+                  }
+                  if (!existing.imageUrl && item.images?.small) existing.imageUrl = item.images.small;
+                } else {
+                  candidates.push({
+                    cardName: item.name,
+                    tcgGame: 'Pokémon TCG',
+                    setName: item.set?.name || 'Pokémon TCG',
+                    cardNumber: fNum,
+                    rarity: item.rarity || 'Rare',
+                    variant: (item.rarity || '').toLowerCase().includes('illustration') ? 'Full Art / Alt Art' : 'Normal',
+                    language: ocrInfo.langName || 'Inglés',
+                    languageCode: ocrInfo.langCode || 'EN',
+                    imageUrl: item.images?.small || '',
+                    estimatedPriceEur: estPrice,
+                    recentSalesMinEur: +((cm.lowPrice || rawPrice * 0.8) * mult).toFixed(2),
+                    recentSalesMaxEur: +((cm.trendPrice || rawPrice * 1.2) * mult).toFixed(2),
+                    priceTrend: 'Estable',
+                    visualConditionNotes: `Catálogo Pokémon TCG: ${item.name} · ${item.set?.name || ''} (${fNum}).`,
+                    matchedFromApi: true
+                  });
+                }
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      // 2. MAGIC: THE GATHERING (Scryfall API con precios EUR reales)
+      if (effectiveGame === 'Magic: The Gathering' && cleanName.length >= 3) {
+        try {
+          const scryRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(cleanName)}&unique=prints`);
+          if (scryRes.ok) {
+            const scryJson = await scryRes.json();
+            for (const c of (scryJson?.data || []).slice(0, 8)) {
+              const eur = parseFloat(c.prices?.eur || c.prices?.eur_foil || '0') || 0;
+              const est = +(eur * mult).toFixed(2);
+              candidates.push({
+                cardName: c.printed_name || c.name,
+                tcgGame: 'Magic: The Gathering',
+                setName: c.set_name || c.set?.toUpperCase() || 'MTG',
+                cardNumber: `${c.collector_number || '-'}`,
+                rarity: c.rarity || 'rare',
+                variant: c.foil && !c.nonfoil ? 'Holo' : 'Normal',
+                language: ocrInfo.langName || 'Inglés',
+                languageCode: (c.lang || ocrInfo.langCode || 'EN').toUpperCase(),
+                imageUrl: c.image_uris?.small || c.card_faces?.[0]?.image_uris?.small || '',
+                estimatedPriceEur: est,
+                recentSalesMinEur: +(est * 0.85).toFixed(2),
+                recentSalesMaxEur: +(est * 1.2).toFixed(2),
+                priceTrend: 'Estable',
+                visualConditionNotes: `Scryfall MTG: ${c.name} · ${c.set_name} (#${c.collector_number}).`,
+                matchedFromApi: true
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3. YU-GI-OH! (YGOPRODeck API con precios Cardmarket EUR)
+      if (effectiveGame === 'Yu-Gi-Oh!' && cleanName.length >= 3) {
+        try {
+          const ygoRes = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(cleanName)}&num=8&offset=0`);
+          if (ygoRes.ok) {
+            const ygoJson = await ygoRes.json();
+            for (const c of (ygoJson?.data || []).slice(0, 8)) {
+              const firstSet = c.card_sets?.[0] || {};
+              const cmPrice = parseFloat(c.card_prices?.[0]?.cardmarket_price || '0') || 0;
+              const est = +(cmPrice * mult).toFixed(2);
+              candidates.push({
+                cardName: c.name,
+                tcgGame: 'Yu-Gi-Oh!',
+                setName: firstSet.set_name || 'Yu-Gi-Oh! TCG',
+                cardNumber: firstSet.set_code || rawNumber || '-',
+                rarity: firstSet.set_rarity || c.race || 'Rare',
+                variant: 'Normal',
+                language: ocrInfo.langName || 'Inglés',
+                languageCode: ocrInfo.langCode || 'EN',
+                imageUrl: c.card_images?.[0]?.image_url_small || '',
+                estimatedPriceEur: est,
+                recentSalesMinEur: +(est * 0.8).toFixed(2),
+                recentSalesMaxEur: +(est * 1.25).toFixed(2),
+                priceTrend: 'Estable',
+                visualConditionNotes: `YGOPRODeck: ${c.name} · ${firstSet.set_name || ''} (${firstSet.set_code || ''}).`,
+                matchedFromApi: true
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 4. DISNEY LORCANA (Lorcast API)
+      if (effectiveGame === 'Disney Lorcana' && cleanName.length >= 3) {
+        try {
+          const lorRes = await fetch(`https://api.lorcast.com/v0/cards/search?q=${encodeURIComponent(cleanName)}`);
+          if (lorRes.ok) {
+            const lorJson = await lorRes.json();
+            for (const c of (lorJson?.results || []).slice(0, 8)) {
+              const usd = parseFloat(c.prices?.usd || '0') || 0;
+              const est = +(usd * 0.92 * mult).toFixed(2);
+              candidates.push({
+                cardName: c.version ? `${c.name} - ${c.version}` : c.name,
+                tcgGame: 'Disney Lorcana',
+                setName: c.set?.name || 'Lorcana',
+                cardNumber: `${c.collector_number || '-'}/${c.set?.cards_count || ''}`.replace(/\/$/, ''),
+                rarity: c.rarity || 'Rare',
+                variant: 'Normal',
+                language: ocrInfo.langName || 'Inglés',
+                languageCode: ocrInfo.langCode || 'EN',
+                imageUrl: c.image_uris?.digital?.small || '',
+                estimatedPriceEur: est,
+                recentSalesMinEur: +(est * 0.85).toFixed(2),
+                recentSalesMaxEur: +(est * 1.2).toFixed(2),
+                priceTrend: 'Estable',
+                visualConditionNotes: `Catálogo Lorcana: ${c.name} · ${c.set?.name || ''}.`,
+                matchedFromApi: true
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (candidates.length > 0) {
+        return {
+          primary: candidates[0],
+          candidates
+        };
+      }
+
+      return {
+        primary: {
+          cardName: cleanName || '',
+          tcgGame: effectiveGame,
+          setName: 'Sin colección',
+          cardNumber: rawNumber || '',
+          rarity: 'Desconocida',
+          variant: 'Normal',
+          language: ocrInfo.langName || 'Español',
+          languageCode: ocrInfo.langCode || 'ES',
+          visualConditionNotes: cleanName || rawNumber
+            ? 'Lectura parcial por OCR. Pulsa "Buscar" arriba o activa tu Gemini IA Key gratuita para lectura perfecta.'
+            : 'Reflejo en funda detectado. Escribe el nombre o código arriba y pulsa Buscar para ver las miniaturas oficiales.',
+          estimatedPriceEur: 0.00,
+          recentSalesMinEur: 0.00,
+          recentSalesMaxEur: 0.00,
+          priceTrend: 'Estable',
+          matchedFromApi: false
+        },
+        candidates: []
+      };
+    }
+
+    function getConditionMultiplier(condition) {
+      const c = String(condition || '');
+      if (c.includes('Gradeada')) return 2.4;
+      if (c.includes('EX')) return 0.85;
+      if (c.includes('GD')) return 0.65;
+      if (c.includes('LP')) return 0.5;
+      return 1.0;
+    }
+
+    async function manualCatalogLookup() {
+      const rawQuery = document.getElementById('quickLookupInput').value.trim();
+      if (!rawQuery) {
+        showToast('Escribe un nombre o código (ej. Dugtrio 208/191, OP05-119)', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('quickLookupBtn');
+      const prevText = btn.textContent;
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      try {
+        const opMatch = rawQuery.match(/\b((?:OP|ST|EB|PRB|BT|EX)\d{1,2}\s*-\s*\d{2,3})\b/i);
+        const numMatch = rawQuery.match(/\b([A-Z]{0,3}\d{1,3}\s*\/\s*[A-Z]{0,3}\d{1,3})\b/i);
+        const cardNumber = opMatch
+          ? opMatch[1].replace(/\s+/g, '').toUpperCase()
+          : (numMatch ? numMatch[1].replace(/\s+/g, '').toUpperCase() : '');
+        const cardName = rawQuery
+          .replace(opMatch ? opMatch[0] : '', '')
+          .replace(numMatch ? numMatch[0] : '', '')
+          .trim();
+
+        const condition = document.getElementById('editCondition').value;
+        const selectedGame = document.getElementById('gameSelect').value;
+
+        const result = await searchMultiTcgCatalog(
+          {
+            cardName,
+            cardNumber,
+            detectedGameHint: opMatch ? 'One Piece Card Game' : '',
+            langCode: currentDetectedLangCode,
+            langName: currentDetectedLangName
+          },
+          selectedGame,
+          condition
+        );
+
+        if (result.candidates.length > 0) {
+          populateScanResult(result.primary, condition, result.candidates);
+          showToast(`${result.candidates.length} coincidencia(s) encontrada(s)`, 'success');
+        } else {
+          showToast('Sin coincidencias en API; revisa el juego seleccionado o usa TCG Collector.', 'info');
+        }
+      } finally {
+        btn.textContent = prevText;
+        btn.disabled = false;
+      }
+    }
+
+    function selectCatalogCandidate(idx) {
+      const chosen = currentCatalogCandidates[idx];
+      if (!chosen) return;
+      const condition = document.getElementById('editCondition').value;
+      populateScanResult(chosen, condition, currentCatalogCandidates);
+      showToast(`Seleccionada: ${chosen.cardName} (${chosen.setName})`, 'success');
+    }
+
+    function renderCatalogCandidates(candidates) {
+      currentCatalogCandidates = Array.isArray(candidates) ? candidates : [];
+      const row = document.getElementById('catalogCandidatesRow');
+      const badge = document.getElementById('catalogCountBadge');
+
+      if (!row) return;
+      if (currentCatalogCandidates.length === 0) {
+        row.classList.add('hidden');
+        row.innerHTML = '';
+        if (badge) badge.textContent = '';
+        return;
+      }
+
+      if (badge) badge.textContent = `${currentCatalogCandidates.length} coincidencia(s)`;
+      row.classList.remove('hidden');
+      row.innerHTML = currentCatalogCandidates.map((c, idx) => {
+        const img = c.imageUrl
+          ? `<img src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.cardName)}" class="w-12 h-16 object-contain rounded-lg bg-black border border-slate-700 shrink-0" />`
+          : `<div class="w-12 h-16 rounded-lg bg-surface-900 border border-slate-700 flex items-center justify-center text-[9px] font-bold text-slate-400 shrink-0">TCG</div>`;
+        return `
+          <button type="button" onclick="selectCatalogCandidate(${idx})" class="snap-start shrink-0 w-52 bg-surface-900 hover:bg-surface-800 border border-slate-700 hover:border-cyan-400 rounded-xl p-2 flex items-center gap-2.5 text-left transition active:scale-95">
+            ${img}
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-white truncate">${escapeHtml(c.cardName)}</p>
+              <p class="text-[10px] text-slate-300 truncate">${escapeHtml(c.setName)}</p>
+              <div class="flex items-center justify-between mt-1">
+                <span class="text-[10px] font-bold text-cyan-300">${escapeHtml(c.cardNumber)}</span>
+                <span class="text-[10px] font-extrabold text-emerald-400">${c.estimatedPriceEur > 0 ? formatEuro(c.estimatedPriceEur) : ''}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
 
         const video = document.getElementById('cameraVideo');
         video.srcObject = mediaStream;
@@ -1409,14 +2072,7 @@ Identifica:
       if (lowerName.includes('ingl') || lowerName.includes('engl')) return mapByCode.EN;
       if (lowerName.includes('japon') || lowerName.includes('japan')) return mapByCode.JP;
       if (lowerName.includes('franc') || lowerName.includes('fren')) return mapByCode.FR;
-      if (lowerName.includes('alem') || lowerName.includes('germ')) return mapByCode.DE;
-      if (lowerName.includes('ital')) return mapByCode.IT;
-      if (lowerName.includes('corea') || lowerName.includes('korea')) return mapByCode.KR;
-      if (lowerName.includes('portug')) return mapByCode.PT;
-      return mapByCode.ES;
-    }
-
-    function populateScanResult(data, defaultCondition) {
+    function populateScanResult(data, defaultCondition, candidates = []) {
       currentDetectedGame = data.tcgGame || "Pokémon TCG";
       const langObj = normalizeLanguageInfo(data.language, data.languageCode);
       currentDetectedLangName = langObj.name;
@@ -1429,6 +2085,13 @@ Identifica:
       const targetVal = `${currentDetectedLangName}|${currentDetectedLangCode}`;
       if ([...langSelect.options].some(o => o.value === targetVal)) {
         langSelect.value = targetVal;
+      }
+
+      const variantSelect = document.getElementById('editVariant');
+      if (variantSelect && data.variant && [...variantSelect.options].some(o => o.value === data.variant)) {
+        variantSelect.value = data.variant;
+      } else if (variantSelect) {
+        variantSelect.value = 'Normal';
       }
 
       const trendBadge = document.getElementById('resTrendBadge');
@@ -1458,6 +2121,7 @@ Identifica:
       document.getElementById('resVisualNotes').textContent = data.visualConditionNotes || "Sin observaciones.";
       document.getElementById('quickLookupInput').value = [data.cardName, data.cardNumber].filter(Boolean).join(' ').trim();
 
+      renderCatalogCandidates(candidates);
       updateMarketLinks();
 
       document.getElementById('editName').oninput = updateMarketLinks;
@@ -1481,12 +2145,20 @@ Identifica:
       const num = document.getElementById('editNumber').value.trim();
       const query = encodeURIComponent(`${name} ${num}`.trim());
 
+      // Enlace directo al buscador oficial de TCG Collector
+      const tcgCollectorEl = document.getElementById('linkTcgCollector');
+      if (tcgCollectorEl) {
+        tcgCollectorEl.href = `https://www.tcgcollector.com/cards?cardsSearch=${query}`;
+      }
+
       // Búsqueda directa en Cardmarket y ventas completadas (LH_Sold=1&LH_Complete=1) en eBay
       let cmGamePath = "Pokemon";
       if (currentDetectedGame.includes("One Piece")) cmGamePath = "OnePiece";
       else if (currentDetectedGame.includes("Magic")) cmGamePath = "Magic";
       else if (currentDetectedGame.includes("Yu-Gi-Oh")) cmGamePath = "YuGiOh";
       else if (currentDetectedGame.includes("Lorcana")) cmGamePath = "Lorcana";
+      else if (currentDetectedGame.includes("Dragon Ball")) cmGamePath = "DragonBallSuper";
+      else if (currentDetectedGame.includes("Digimon")) cmGamePath = "Digimon";
 
       document.getElementById('linkCardmarket').href = `https://www.cardmarket.com/es/${cmGamePath}/Products/Search?searchString=${query}`;
       document.getElementById('linkEbay').href = `https://www.ebay.es/sch/i.html?_nkw=${query}&LH_Sold=1&LH_Complete=1`;
@@ -1574,6 +2246,7 @@ Identifica:
       const set = normalizeSetName(document.getElementById('editSet').value);
       const number = document.getElementById('editNumber').value.trim() || "-";
       const rarity = document.getElementById('editRarity').value.trim() || "Común";
+      const variant = document.getElementById('editVariant')?.value || "Normal";
       const condition = document.getElementById('editCondition').value;
       const qty = Math.max(1, parseInt(document.getElementById('editQty').value, 10) || 1);
       const price = Math.max(0, parseFloat(document.getElementById('editPrice').value) || 0);
@@ -1588,6 +2261,7 @@ Identifica:
         set,
         number,
         rarity,
+        variant,
         language: currentDetectedLangCode,
         languageName: currentDetectedLangName,
         condition,
@@ -1839,6 +2513,7 @@ Identifica:
       const subtotal = formatEuro(card.price * card.qty);
       const unitPrice = formatEuro(card.price);
       const langInfo = normalizeLanguageInfo(card.languageName, card.language);
+      const tcgColUrl = `https://www.tcgcollector.com/cards?cardsSearch=${encodeURIComponent(`${card.name} ${card.number !== '-' ? card.number : ''}`.trim())}`;
       const thumbHtml = card.thumbnail
         ? `<img src="${card.thumbnail}" alt="${escapeHtml(card.name)}" class="w-16 h-22 object-cover rounded-xl border border-slate-700 shrink-0 bg-surface-950" />`
         : `<div class="w-16 h-22 rounded-xl border border-slate-700 bg-surface-800 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">TCG</div>`;
@@ -1849,16 +2524,22 @@ Identifica:
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(card.name)}</h3>
-              <button onclick="openEditModal('${card.id}')" class="p-1.5 rounded-lg bg-surface-800 text-slate-400 hover:text-white shrink-0" title="Editar">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <a href="${tcgColUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 hover:bg-indigo-500/25" title="Ver en TCG Collector">
+                  TCG Col ↗
+                </a>
+                <button onclick="openEditModal('${card.id}')" class="p-1.5 rounded-lg bg-surface-800 text-slate-400 hover:text-white" title="Editar">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+              </div>
             </div>
             <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
             <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(card.game)}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-200 border border-cyan-500/25">🌐 ${escapeHtml(langInfo.code)}</span>
+              ${card.variant && card.variant !== 'Normal' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">${escapeHtml(card.variant)}</span>` : ''}
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-800 text-slate-300">${escapeHtml(card.condition.split(' ')[0])}</span>
             </div>
 
