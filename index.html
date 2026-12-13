@@ -257,7 +257,7 @@
           </div>
           <button id="btnOpenSetsInline" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold shrink-0">
             Tabla Siglas
-          </button>
+          <span class="text-xs font-extrabold text-white mt-0.5">Identificación y Registro</span>
         </div>
 
         <!-- Buscador rápido manual por Sigla + Número -->
@@ -366,90 +366,169 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- PESTAÑA 2: COLECCIONES DESBLOQUEADAS                                -->
+    <!-- PESTAÑA 2: COLECCIONES DESBLOQUEADAS Y ÁLBUM COMPLETO (BINDER)      -->
     <!-- =================================================================== -->
     <section id="tabCollection" class="hidden w-full space-y-3.5">
 
-      <div class="bg-gradient-to-br from-indigo-900/60 via-surface-900 to-surface-900 border border-indigo-500/30 rounded-3xl p-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Valor Total Colección</p>
-            <p id="colTotalValue" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">0,00 €</p>
+      <!-- VISTA A: LISTADO DE COLECCIONES DESBLOQUEADAS -->
+      <div id="albumsOverviewView" class="space-y-3.5">
+        <div class="bg-gradient-to-br from-indigo-900/60 via-surface-900 to-surface-900 border border-indigo-500/30 rounded-3xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Valor Total Colección</p>
+              <p id="colTotalValue" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">0,00 €</p>
+            </div>
+            <div class="text-right">
+              <span id="colTotalCardsBadge" class="inline-block bg-surface-800 border border-slate-700 px-3 py-1 rounded-full text-xs font-bold text-cyan-300">0 cartas</span>
+              <p id="colAlbumsSubtitle" class="text-[11px] text-slate-400 mt-1">0 colecciones desbloqueadas</p>
+            </div>
           </div>
-          <div class="text-right">
-            <span id="colTotalCardsBadge" class="inline-block bg-surface-800 border border-slate-700 px-3 py-1 rounded-full text-xs font-bold text-cyan-300">0 cartas</span>
-            <p id="colAlbumsSubtitle" class="text-[11px] text-slate-400 mt-1">0 colecciones desbloqueadas</p>
+        </div>
+
+        <!-- Botón para desbloquear/abrir cualquier colección manualmente -->
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Mis Colecciones Desbloqueadas</h2>
+          <button id="btnUnlockCollectionModal" type="button" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-extrabold">
+            + Desbloquear Colección
+          </button>
+        </div>
+
+        <!-- Tarjetas de Colecciones Desbloqueadas (al pulsar abre el álbum 001 -> fin) -->
+        <div id="unlockedAlbumsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Estado vacío cuando aún no hay colecciones desbloqueadas -->
+        <div id="emptyColBox" class="hidden bg-surface-900/70 border border-dashed border-slate-800 rounded-3xl p-7 text-center space-y-3">
+          <p class="text-sm font-extrabold text-slate-200">Aún no tienes colecciones desbloqueadas</p>
+          <p class="text-xs text-slate-400">Escanea una carta o pulsa «+ Desbloquear Colección» para abrir el álbum completo y añadir cartas manualmente.</p>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button id="btnGoToScannerEmpty" type="button" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">
+              Ir al Escáner
+            </button>
+            <button id="btnUnlockEmpty" type="button" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-extrabold">
+              + Desbloquear Colección
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Carrusel de Álbumes Desbloqueados -->
-      <div id="albumsWrapper" class="hidden space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Colecciones Desbloqueadas</h2>
-          <button id="btnShowAllAlbums" type="button" class="text-[11px] font-bold text-cyan-300">Ver todas</button>
+      <!-- VISTA B: ÁLBUM COMPLETO DE PRINCIPIO A FIN (ESTILO TCG COLLECTOR) -->
+      <div id="setBinderView" class="hidden space-y-3">
+        <!-- Cabecera del Álbum -->
+        <div class="bg-surface-900 border border-slate-800 rounded-3xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnBackToAlbums" type="button" class="min-h-[40px] px-3 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+              <span>← Colecciones</span>
+            </button>
+            <span id="binderCodeBadge" class="px-2.5 py-1 rounded-lg bg-black border border-amber-500/50 text-xs font-extrabold text-amber-300">SSP</span>
+          </div>
+
+          <div class="flex items-end justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="binderTitle" class="text-lg font-extrabold text-white truncate">Chispas Chispeantes</h2>
+              <p id="binderSubtitle" class="text-xs text-slate-400">0 / 191 cartas · 0,00 €</p>
+            </div>
+            <span id="binderPercentBadge" class="text-sm font-extrabold text-emerald-400 shrink-0">0%</span>
+          </div>
+
+          <!-- Barra de progreso del set -->
+          <div class="w-full h-2.5 bg-surface-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="binderProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Filtros del Álbum: Todas / Tengo / Faltan + Buscador -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <div class="grid grid-cols-3 bg-surface-950 p-1 rounded-xl border border-slate-800 flex-1 min-w-[210px]">
+              <button type="button" data-bfilter="all" class="binder-filter-btn py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white">Todas</button>
+              <button type="button" data-bfilter="owned" class="binder-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400">Tengo</button>
+              <button type="button" data-bfilter="missing" class="binder-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400">Faltan</button>
+            </div>
+            <input id="inputBinderSearch" type="text" placeholder="Nombre o nº (208)..." class="flex-1 min-w-[150px] min-h-[38px] bg-surface-950 border border-slate-800 rounded-xl px-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
         </div>
-        <div id="albumsListRow" class="flex gap-2.5 overflow-x-auto pb-1.5"></div>
+
+        <!-- Estado de carga del catálogo completo -->
+        <div id="binderLoadingBox" class="hidden bg-surface-900 border border-slate-800 rounded-3xl p-8 text-center space-y-2">
+          <div class="w-10 h-10 mx-auto rounded-full border-4 border-indigo-500/20 border-t-cyan-400 animate-spin"></div>
+          <p class="text-xs font-extrabold text-white">Cargando colección completa de 001 al final...</p>
+          <p class="text-[11px] text-slate-400">Obteniendo listado oficial desde TCGdex</p>
+        </div>
+
+        <!-- Cuadrícula completa de cartas (001 hasta la última secreta) -->
+        <div id="binderCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       </div>
 
-      <!-- Buscador de colección -->
-      <div class="flex gap-2">
-        <input id="inputColSearch" type="text" placeholder="Filtrar por nombre, sigla, set o número..." class="flex-1 min-h-[44px] bg-surface-900 border border-slate-800 rounded-2xl px-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-        <select id="selectColSort" class="min-h-[44px] bg-surface-900 border border-slate-800 rounded-2xl px-2.5 text-xs font-bold text-slate-200">
-          <option value="newest">Recientes</option>
-          <option value="price_desc">Mayor €</option>
-          <option value="name_asc">A - Z</option>
-        </select>
-      </div>
-
-      <!-- Listado de cartas -->
-      <div id="cardsContainer" class="space-y-2.5"></div>
-
-      <!-- Estado vacío -->
-      <div id="emptyColBox" class="hidden bg-surface-900/70 border border-dashed border-slate-800 rounded-3xl p-8 text-center space-y-3">
-        <p class="text-sm font-extrabold text-slate-200">Aún no hay cartas registradas</p>
-        <p class="text-xs text-slate-400">Escanea o busca tu primera carta para desbloquear su colección.</p>
-        <button id="btnGoToScannerEmpty" type="button" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">
-          Ir al Escáner
-        </button>
-      </div>
     </section>
 
     <!-- =================================================================== -->
     <!-- PESTAÑA 3: RESUMEN Y COPIA DE SEGURIDAD                             -->
-    <!-- =================================================================== -->
-    <section id="tabSummary" class="hidden w-full space-y-3.5">
-      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-indigo-300">Resumen por Colección</h2>
-        <div id="summaryBreakdown" class="space-y-2.5 text-xs text-slate-400">Sin datos registrados todavía.</div>
-      </div>
-
-      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyan-300">Copia de Seguridad</h2>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btnExportCsv" type="button" class="min-h-[46px] rounded-2xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-emerald-300 font-bold text-xs">
-            Exportar CSV
-          </button>
-          <button id="btnExportJson" type="button" class="min-h-[46px] rounded-2xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-cyan-300 font-bold text-xs">
-            Exportar JSON
-          </button>
+  <!-- MODAL DETALLE / EDICIÓN DE CARTA EN EL ÁLBUM -->
+  <div id="modalCardDetail" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <span id="detailSetBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">SSP · 208/191</span>
+          <h3 id="detailCardName" class="text-base font-extrabold text-white mt-1 truncate">Dugtrio de Alola</h3>
+          <p id="detailCardMeta" class="text-xs text-slate-400">Illustration Rare · Chispas Chispeantes</p>
         </div>
-        <label for="inputImportJson" class="w-full min-h-[46px] cursor-pointer rounded-2xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">
-          Importar Copia JSON
-        </label>
-        <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnCloseCardDetail" type="button" class="w-9 h-9 rounded-xl bg-surface-800 text-slate-200 font-bold shrink-0">✕</button>
       </div>
-    </section>
 
-  </main>
+      <div class="flex justify-center bg-surface-950 border border-slate-800 rounded-2xl p-3">
+        <img id="detailCardImg" src="" alt="Carta oficial" class="h-56 object-contain rounded-xl shadow-lg" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="detailPriceInput" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Precio Unitario (€)</label>
+          <input id="detailPriceInput" type="number" step="0.01" min="0" value="0.00" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-3 font-extrabold text-emerald-400" />
+        </div>
+        <div>
+          <label for="detailVariantSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Variante</label>
+          <select id="detailVariantSelect" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-2.5 text-xs font-bold text-white">
+            <option value="Normal">Normal</option>
+            <option value="Reverse Holo">Reverse Holo</option>
+            <option value="Holo">Holo</option>
+            <option value="Illustration / Alt Art">Illustration / Alt Art</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="detailLangSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Idioma</label>
+          <select id="detailLangSelect" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-2.5 text-xs font-bold text-white">
+            <option value="ES">ES · Español</option>
+            <option value="EN">EN · Inglés</option>
+            <option value="JP">JP · Japonés</option>
+            <option value="FR">FR · Francés</option>
+            <option value="DE">DE · Alemán</option>
+            <option value="IT">IT · Italiano</option>
+          </select>
+        </div>
+        <div>
+          <label for="detailQtyInput" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Copias en Álbum</label>
+          <input id="detailQtyInput" type="number" min="0" max="999" value="1" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-3 font-extrabold text-white" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <a id="detailTcgColLink" href="https://www.tcgcollector.com/cards" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-3.5 rounded-2xl bg-surface-800 border border-slate-700 text-indigo-300 text-xs font-extrabold flex items-center justify-center">
+          TCG Collector ↗
+        </a>
+        <button id="btnSaveDetailCard" type="button" class="flex-1 min-h-[46px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm">
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL DICCIONARIO COMPLETO DE ABREVIATURAS POKÉMON TCG -->
   <div id="modalSets" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-white">Siglas Oficiales Pokémon TCG</h3>
-          <p class="text-[11px] text-slate-400">Pulsa una sigla para asignarla al escaneo actual</p>
+          <h3 id="modalSetsTitle" class="text-base font-extrabold text-white">Siglas Oficiales Pokémon TCG</h3>
+          <p id="modalSetsSub" class="text-[11px] text-slate-400">Pulsa una colección para seleccionarla o desbloquear su álbum</p>
         </div>
         <button id="btnCloseSets" type="button" class="w-9 h-9 rounded-xl bg-surface-800 text-slate-200 font-bold">✕</button>
       </div>
@@ -690,14 +769,24 @@
       ];
 
       const SET_MAP = {};
+      const TOTAL_TO_SETS = {};
       POKEMON_SETS.forEach(function (item) {
         SET_MAP[item.code] = item;
+        if (!TOTAL_TO_SETS[item.total]) {
+          TOTAL_TO_SETS[item.total] = [];
+        }
+        TOTAL_TO_SETS[item.total].push(item);
       });
 
       // Estado de la aplicación
       let cards = [];
       let albumsMeta = {};
-      let activeAlbumKey = 'ALL';
+      let setsModalMode = 'scanner'; // 'scanner' | 'unlock'
+      let activeBinderSet = null;
+      let activeBinderCards = [];
+      let binderFilter = 'all';
+      let setCatalogCache = {};
+      let detailModalCard = null;
       let currentStream = null;
       let torchOn = false;
       let currentThumb = '';
@@ -762,6 +851,16 @@
         return SET_MAP[norm] || null;
       }
 
+      function inferSetsFromTotal(totalStr) {
+        const total = parseInt(String(totalStr || '').replace(/^0+/, ''), 10);
+        if (!total || !TOTAL_TO_SETS[total]) return [];
+        const matches = TOTAL_TO_SETS[total];
+        const modern = matches.filter(function (s) {
+          return s.era === 'Mega Evolution' || s.era === 'Scarlet & Violet' || s.era === 'Sword & Shield';
+        });
+        return modern.length > 0 ? modern : matches;
+      }
+
       // =====================================================================
       // NAVEGACIÓN ENTRE PESTAÑAS
       // =====================================================================
@@ -786,7 +885,13 @@
           }
         });
 
-        if (tab === 'collection') renderCollectionTab();
+        if (tab === 'collection') {
+          if (activeBinderSet) {
+            renderSetBinderView();
+          } else {
+            showAlbumsOverview();
+          }
+        }
         if (tab === 'summary') renderSummaryTab();
       }
 
@@ -809,6 +914,7 @@
         });
 
         listEl.innerHTML = filtered.map(function (s) {
+          const isUnlocked = Boolean(albumsMeta[s.code]);
           return (
             '<button type="button" data-setcode="' + s.code + '" class="set-dict-item w-full text-left bg-surface-850 hover:bg-surface-800 border border-slate-800 hover:border-amber-400/50 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">' +
               '<div class="flex items-center gap-2.5 min-w-0">' +
@@ -818,13 +924,26 @@
                   '<p class="text-[10px] text-slate-400 truncate">' + escapeHtml(s.en) + ' · ' + s.total + ' cartas</p>' +
                 '</div>' +
               '</div>' +
-              '<span class="text-[10px] font-bold text-indigo-300 shrink-0">' + escapeHtml(s.era) + '</span>' +
+              '<span class="text-[10px] font-extrabold shrink-0 ' + (isUnlocked ? 'text-emerald-400' : 'text-indigo-300') + '">' +
+                (isUnlocked ? '✓ Desbloqueada' : escapeHtml(s.era)) +
+              '</span>' +
             '</button>'
           );
         }).join('');
       }
 
-      function openSetsModal() {
+      function openSetsModal(mode) {
+        setsModalMode = mode || 'scanner';
+        if ($('modalSetsTitle')) {
+          $('modalSetsTitle').textContent = setsModalMode === 'unlock'
+            ? 'Desbloquear Colección Completa'
+            : 'Siglas Oficiales Pokémon TCG';
+        }
+        if ($('modalSetsSub')) {
+          $('modalSetsSub').textContent = setsModalMode === 'unlock'
+            ? 'Elige una expansión para abrir su álbum de 001 al final'
+            : 'Pulsa una sigla para asignarla al escaneo actual';
+        }
         renderSetDict();
         const modal = $('modalSets');
         if (modal) modal.classList.remove('hidden');
@@ -1090,13 +1209,17 @@
           if (iso) langCode = iso;
         }
 
-        if (!setCode && cardNumber.includes('/')) {
+        // Validar coherencia entre el set leído y el total oficial (ej. 208/191 -> total 191 es SSP, no AR)
+        if (cardNumber.includes('/')) {
           const total = parseInt(cardNumber.split('/')[1], 10);
-          const uniqueModern = POKEMON_SETS.filter(function (s) {
-            return s.total === total && (s.era === 'Mega Evolution' || s.era === 'Scarlet & Violet');
-          });
-          if (uniqueModern.length === 1) {
-            setCode = uniqueModern[0].code;
+          const inferred = inferSetsFromTotal(total);
+          if (setCode) {
+            const currentObj = findSetByCode(setCode);
+            if (currentObj && Math.abs(currentObj.total - total) > 3 && inferred.length > 0) {
+              setCode = inferred[0].code;
+            }
+          } else if (inferred.length > 0) {
+            setCode = inferred[0].code;
           }
         }
 
@@ -1108,8 +1231,8 @@
           return { setCode: '', langCode: 'ES', cardNumber: '', cardName: '' };
         }
 
-        const roiNorm = buildRoiCanvas(canvas, 0.0, 0.56, 0.68, 0.96, 2.5, false);
-        const roiInv = buildRoiCanvas(canvas, 0.0, 0.56, 0.68, 0.96, 2.5, true);
+        const roiNorm = buildRoiCanvas(canvas, 0.0, 0.58, 0.68, 0.96, 2.6, false);
+        const roiInv = buildRoiCanvas(canvas, 0.0, 0.58, 0.68, 0.96, 2.6, true);
         const roiTop = buildRoiCanvas(canvas, 0.05, 0.85, 0.03, 0.22, 1.7, false);
 
         const results = await Promise.all([
@@ -1122,6 +1245,16 @@
         const topText = results[2]?.data?.text || '';
         const parsed = parseBottomLeftTokens(footerText);
 
+        // Detectar idioma español por palabras clave del texto de la carta si el OCR no leyó ES
+        let detectedLang = parsed.langCode;
+        if (!detectedLang) {
+          if (/\b(FASE|B[AÁ]SICO|PS|Debilidad|Resistencia|Retirada|de Alola|de Galar|de Paldea)\b/i.test(topText)) {
+            detectedLang = 'ES';
+          } else {
+            detectedLang = 'ES';
+          }
+        }
+
         let cardName = '';
         const lines = topText.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length >= 3; });
         for (let i = 0; i < lines.length; i++) {
@@ -1130,7 +1263,8 @@
             .replace(/[^a-zA-ZÀ-ÿ'\-\s\.]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
-          if (cleaned.length >= 3 && cleaned.length <= 34) {
+          const words = cleaned.split(/\s+/).filter(function (w) { return w.length >= 3; });
+          if (words.length >= 1 && cleaned.length >= 4 && cleaned.length <= 32) {
             cardName = cleaned;
             break;
           }
@@ -1138,53 +1272,68 @@
 
         return {
           setCode: parsed.setCode,
-          langCode: parsed.langCode || 'ES',
+          langCode: detectedLang,
           cardNumber: parsed.cardNumber,
           cardName: cardName
         };
       }
 
       async function queryPokemonCatalog(params) {
-        const setObj = findSetByCode(params.setCode);
+        const numLocal = (params.cardNumber || '').split('/')[0].replace(/^0+/, '') || (params.cardNumber || '').split('/')[0];
+        const totalLocal = (params.cardNumber || '').split('/')[1] || '';
+        let candidateSets = [];
+
+        const primarySet = findSetByCode(params.setCode);
+        if (primarySet) {
+          candidateSets.push(primarySet);
+        }
+        if (totalLocal) {
+          inferSetsFromTotal(totalLocal).forEach(function (s) {
+            if (!candidateSets.some(function (x) { return x.code === s.code; })) {
+              candidateSets.push(s);
+            }
+          });
+        }
+
         const lang = (params.langCode || 'ES').toLowerCase() === 'en' ? 'en' : 'es';
         const fallbackLang = lang === 'es' ? 'en' : 'es';
-        const numLocal = (params.cardNumber || '').split('/')[0].replace(/^0+/, '') || (params.cardNumber || '').split('/')[0];
-        const totalLocal = (params.cardNumber || '').split('/')[1] || (setObj ? String(setObj.total) : '');
         const candidates = [];
 
         // 1. Búsqueda directa exacta por Set ID de TCGdex + número local (ej. sv08/208)
-        if (setObj && numLocal) {
-          for (const apiLang of [lang, fallbackLang]) {
-            try {
-              const padded = numLocal.padStart(3, '0');
-              const tries = numLocal === padded ? [numLocal] : [numLocal, padded];
-              for (const localId of tries) {
-                const res = await fetch('https://api.tcgdex.net/v2/' + apiLang + '/sets/' + encodeURIComponent(setObj.tcgdex) + '/' + encodeURIComponent(localId));
-                if (res.ok) {
-                  const data = await res.json();
-                  if (data && data.name) {
-                    candidates.push({
-                      name: data.name,
-                      setCode: setObj.code,
-                      setName: apiLang === 'es' ? setObj.es : (data.set?.name || setObj.en),
-                      number: data.localId + '/' + setObj.total,
-                      rarity: data.rarity || 'Rare',
-                      lang: apiLang.toUpperCase(),
-                      imageUrl: data.image ? data.image + '/low.webp' : '',
-                      priceEur: 0,
-                      minEur: 0,
-                      maxEur: 0
-                    });
-                    break;
+        if (candidateSets.length > 0 && numLocal) {
+          for (const setObj of candidateSets.slice(0, 4)) {
+            for (const apiLang of [lang, fallbackLang]) {
+              try {
+                const padded = numLocal.padStart(3, '0');
+                const tries = numLocal === padded ? [numLocal] : [numLocal, padded];
+                for (const localId of tries) {
+                  const res = await fetch('https://api.tcgdex.net/v2/' + apiLang + '/sets/' + encodeURIComponent(setObj.tcgdex) + '/' + encodeURIComponent(localId));
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.name) {
+                      candidates.push({
+                        name: data.name,
+                        setCode: setObj.code,
+                        setName: apiLang === 'es' ? setObj.es : (data.set?.name || setObj.en),
+                        number: data.localId + '/' + setObj.total,
+                        rarity: data.rarity || 'Rare',
+                        lang: apiLang.toUpperCase(),
+                        imageUrl: data.image ? data.image + '/low.webp' : '',
+                        priceEur: 0,
+                        minEur: 0,
+                        maxEur: 0
+                      });
+                      break;
+                    }
                   }
                 }
-              }
-              if (candidates.length > 0) break;
-            } catch (e) {}
+                if (candidates.some(function (c) { return c.setCode === setObj.code; })) break;
+              } catch (e) {}
+            }
           }
         }
 
-        // 2. Búsqueda por nombre si no hubo coincidencia directa por código
+        // 2. Búsqueda por nombre si no hubo coincidencia directa por número
         if (candidates.length === 0 && params.cardName && params.cardName.length >= 3) {
           for (const apiLang of [lang, fallbackLang]) {
             try {
@@ -1197,7 +1346,7 @@
                       const dRes = await fetch('https://api.tcgdex.net/v2/' + apiLang + '/cards/' + encodeURIComponent(item.id));
                       if (dRes.ok) {
                         const detail = await dRes.json();
-                        const matchedSet = POKEMON_SETS.find(function (s) { return s.tcgdex === detail.set?.id; }) || setObj;
+                        const matchedSet = POKEMON_SETS.find(function (s) { return s.tcgdex === detail.set?.id; }) || primarySet;
                         const officialTotal = detail.set?.cardCount?.official || matchedSet?.total || '';
                         candidates.push({
                           name: detail.name || params.cardName,
@@ -1222,11 +1371,12 @@
         }
 
         // 3. Consultar precios Cardmarket en Pokémon TCG API
-        if (numLocal && (setObj || totalLocal)) {
+        if (numLocal && (candidateSets.length > 0 || totalLocal)) {
           try {
+            const setRef = candidateSets[0];
             const qParts = ['number:' + numLocal];
-            if (setObj && setObj.ptcg) {
-              qParts.push('set.id:' + setObj.ptcg);
+            if (setRef && setRef.ptcg) {
+              qParts.push('set.id:' + setRef.ptcg);
             } else if (totalLocal) {
               qParts.push('set.printedTotal:' + (parseInt(totalLocal, 10) || totalLocal));
             }
@@ -1239,7 +1389,7 @@
                 const avg = Number(cm.averageSellPrice || cm.trendPrice || cm.lowPrice || 0);
                 const low = Number(cm.lowPrice || avg * 0.8 || 0);
                 const high = Number(cm.trendPrice || avg * 1.2 || 0);
-                const matchedSet = POKEMON_SETS.find(function (s) { return s.ptcg === item.set?.id; }) || setObj;
+                const matchedSet = POKEMON_SETS.find(function (s) { return s.ptcg === item.set?.id; }) || setRef;
 
                 const existing = candidates.find(function (c) {
                   return c.number.split('/')[0].replace(/^0+/, '') === String(item.number).replace(/^0+/, '');
@@ -1287,22 +1437,23 @@
 
           if (candidates.length > 0) {
             applyCandidateToForm(candidates[0]);
-            notify('Carta detectada: ' + candidates[0].name + ' [' + (candidates[0].setCode || ocr.setCode) + ']', 'success');
+            $('inputQuickSearch').value = [candidates[0].setCode, candidates[0].number].filter(Boolean).join(' ');
+            notify('Carta detectada: ' + candidates[0].name + ' [' + candidates[0].setCode + ']', 'success');
           } else {
             const setObj = findSetByCode(ocr.setCode);
             $('fieldSetCode').value = ocr.setCode || '';
             $('fieldSetName').value = setObj ? setObj.es : '';
             $('fieldNumber').value = ocr.cardNumber || '';
-            $('fieldName').value = ocr.cardName || '';
+            $('fieldName').value = '';
             $('fieldLang').value = ocr.langCode || 'ES';
             $('badgeSetCode').textContent = 'SET: ' + (ocr.setCode || '---');
             $('badgeLang').textContent = ocr.langCode || 'ES';
-            $('inputQuickSearch').value = [ocr.setCode, ocr.cardNumber, ocr.cardName].filter(Boolean).join(' ');
+            $('inputQuickSearch').value = [ocr.setCode, ocr.cardNumber].filter(Boolean).join(' ');
             $('textNotes').textContent = (ocr.setCode || ocr.cardNumber)
-              ? 'Código leído: ' + [ocr.setCode, ocr.langCode, ocr.cardNumber].filter(Boolean).join(' ') + '. Pulsa Buscar si falta algún dato.'
-              : 'No se leyó el código inferior por reflejos. Escribe sigla + número arriba (ej. SSP 208/191) y pulsa Buscar.';
+              ? 'Número leído: ' + [ocr.setCode, ocr.cardNumber].filter(Boolean).join(' ') + '. Pulsa Buscar o elige sigla.'
+              : 'No se pudo leer el número por brillo. Escribe sigla + número (ej. SSP 208/191) y pulsa Buscar.';
             updateExternalLinks();
-            notify('Revisa o completa la sigla y número (ej. SSP 208/191)', 'info');
+            notify('Confirma sigla o número (ej. SSP 208/191)', 'info');
           }
         } catch (err) {
           notify('Error al analizar imagen; usa la búsqueda rápida manual.', 'error');
@@ -1445,8 +1596,31 @@
         updateHeaderStats();
       }
 
-      function getAlbumId(game, setName) {
-        return String(game || 'Pokémon TCG').trim() + '::' + String(setName || 'Sin colección').trim().toLowerCase();
+      function normalizeAlbumCode(setCode, setName) {
+        const byCode = findSetByCode(setCode);
+        if (byCode) return byCode.code;
+        const lowName = String(setName || '').trim().toLowerCase();
+        const byName = POKEMON_SETS.find(function (s) {
+          return s.es.toLowerCase() === lowName || s.en.toLowerCase() === lowName;
+        });
+        if (byName) return byName.code;
+        return 'CUSTOM::' + (lowName || 'sin_coleccion');
+      }
+
+      function unlockAlbumByCode(code) {
+        const setObj = findSetByCode(code);
+        if (!setObj) return;
+        const isNew = !albumsMeta[setObj.code];
+        albumsMeta[setObj.code] = {
+          setCode: setObj.code,
+          setName: setObj.es,
+          unlockedAt: albumsMeta[setObj.code]?.unlockedAt || new Date().toISOString()
+        };
+        saveState();
+        if (isNew) {
+          notify('¡Colección desbloqueada: ' + setObj.es + ' [' + setObj.code + ']!', 'unlock');
+        }
+        openSetBinder(setObj.code);
       }
 
       function updateHeaderStats() {
@@ -1463,27 +1637,45 @@
 
       function buildAlbumsSummary() {
         const map = {};
+
+        // Incluir colecciones desbloqueadas manualmente aunque tengan 0 cartas aún
+        Object.keys(albumsMeta).forEach(function (key) {
+          const meta = albumsMeta[key];
+          const setObj = findSetByCode(meta.setCode || key);
+          const code = setObj ? setObj.code : key;
+          map[code] = {
+            key: code,
+            setCode: setObj ? setObj.code : (meta.setCode || ''),
+            setName: setObj ? setObj.es : (meta.setName || 'Colección'),
+            officialTotal: setObj ? setObj.total : 0,
+            era: setObj ? setObj.era : 'Pokémon TCG',
+            totalQty: 0,
+            uniqueOwnedSet: {},
+            totalEur: 0
+          };
+        });
+
         cards.forEach(function (c) {
-          const setLabel = (c.setName || '').trim() || 'Sin colección';
-          const id = getAlbumId(c.game, setLabel);
-          if (!map[id]) {
-            map[id] = {
-              id: id,
-              game: c.game || 'Pokémon TCG',
-              setCode: c.setCode || '',
-              setName: setLabel,
+          const code = normalizeAlbumCode(c.setCode, c.setName);
+          const setObj = findSetByCode(code);
+          if (!map[code]) {
+            map[code] = {
+              key: code,
+              setCode: setObj ? setObj.code : (c.setCode || ''),
+              setName: setObj ? setObj.es : (c.setName || 'Sin colección'),
+              officialTotal: setObj ? setObj.total : 0,
+              era: setObj ? setObj.era : 'Pokémon TCG',
               totalQty: 0,
-              uniqueCount: 0,
-              totalEur: 0,
-              thumb: c.thumb || ''
+              uniqueOwnedSet: {},
+              totalEur: 0
             };
           }
-          map[id].totalQty += (c.qty || 1);
-          map[id].uniqueCount += 1;
-          map[id].totalEur += (c.price || 0) * (c.qty || 1);
-          if (!map[id].thumb && c.thumb) map[id].thumb = c.thumb;
-          if (!map[id].setCode && c.setCode) map[id].setCode = c.setCode;
+          map[code].totalQty += (c.qty || 1);
+          const localNum = String(c.number || c.name).split('/')[0].replace(/^0+/, '') || String(c.number || c.name);
+          map[code].uniqueOwnedSet[localNum] = true;
+          map[code].totalEur += (c.price || 0) * (c.qty || 1);
         });
+
         return map;
       }
 
@@ -1505,29 +1697,35 @@
         const game = $('selectGame')?.value || 'Pokémon TCG';
         const condition = $('selectCondition')?.value || 'NM (Near Mint)';
 
-        const albumId = getAlbumId(game, setName);
-        const isNewAlbum = !albumsMeta[albumId];
+        const albumKey = normalizeAlbumCode(setCode, setName);
+        const isNewAlbum = !albumsMeta[albumKey];
 
         if (isNewAlbum) {
-          albumsMeta[albumId] = {
-            setName: setName,
-            setCode: setCode,
+          albumsMeta[albumKey] = {
+            setName: setObj ? setObj.es : setName,
+            setCode: setObj ? setObj.code : setCode,
             unlockedAt: new Date().toISOString()
           };
         }
+
+        const candMatch = currentCandidates.find(function (c) {
+          return c.name.toLowerCase() === name.toLowerCase();
+        });
 
         cards.unshift({
           id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name: name,
           game: game,
-          setCode: setCode,
-          setName: setName,
+          setCode: setObj ? setObj.code : setCode,
+          setName: setObj ? setObj.es : setName,
           number: number,
           rarity: rarity,
+          variant: 'Normal',
           lang: lang,
           condition: condition,
           qty: qty,
           price: price,
+          imageUrl: candMatch?.imageUrl || '',
           thumb: currentThumb,
           createdAt: new Date().toISOString()
         });
@@ -1535,101 +1733,324 @@
         saveState();
 
         if (isNewAlbum) {
-          notify('¡Colección desbloqueada: ' + setName + '!', 'unlock');
+          notify('¡Colección desbloqueada: ' + (setObj ? setObj.es : setName) + '!', 'unlock');
         } else {
-          notify('Guardada en ' + setName, 'success');
+          notify('Guardada en ' + (setObj ? setObj.es : setName), 'success');
         }
       }
 
-      function renderCollectionTab() {
+      // =====================================================================
+      // VISTA COLECCIONES DESBLOQUEADAS Y ÁLBUM COMPLETO (001 -> FIN)
+      // =====================================================================
+      function showAlbumsOverview() {
+        activeBinderSet = null;
+        $('setBinderView')?.classList.add('hidden');
+        $('albumsOverviewView')?.classList.remove('hidden');
         updateHeaderStats();
-        const albumsMap = buildAlbumsSummary();
-        const albumsList = Object.values(albumsMap);
-        const albumsWrapper = $('albumsWrapper');
-        const albumsRow = $('albumsListRow');
 
-        if (albumsList.length > 0 && albumsWrapper && albumsRow) {
-          albumsWrapper.classList.remove('hidden');
-          albumsRow.innerHTML = albumsList.map(function (a) {
-            const active = activeAlbumKey === a.id;
-            return (
-              '<button type="button" data-album-id="' + escapeHtml(a.id) + '" class="album-pill-btn shrink-0 w-48 text-left rounded-2xl p-3 border ' +
-              (active ? 'bg-indigo-600/25 border-amber-400' : 'bg-surface-900 border-slate-800') + '">' +
-                '<div class="flex items-center justify-between gap-1">' +
-                  '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">' +
-                    (a.setCode ? escapeHtml(a.setCode) : 'SET') +
-                  '</span>' +
-                  '<span class="text-[10px] text-slate-400">' + a.totalQty + ' uds</span>' +
-                '</div>' +
-                '<p class="text-xs font-extrabold text-white truncate mt-1.5">' + escapeHtml(a.setName) + '</p>' +
-                '<p class="text-xs font-extrabold text-emerald-400 mt-1">' + formatEur(a.totalEur) + '</p>' +
-              '</button>'
-            );
-          }).join('');
-        } else if (albumsWrapper) {
-          albumsWrapper.classList.add('hidden');
-        }
-
-        const q = ($('inputColSearch')?.value || '').trim().toLowerCase();
-        const sort = $('selectColSort')?.value || 'newest';
-
-        const filtered = cards.filter(function (c) {
-          const aid = getAlbumId(c.game, c.setName);
-          const matchAlbum = activeAlbumKey === 'ALL' || aid === activeAlbumKey;
-          const matchQ = !q ||
-            c.name.toLowerCase().includes(q) ||
-            c.setName.toLowerCase().includes(q) ||
-            (c.setCode || '').toLowerCase().includes(q) ||
-            (c.number || '').toLowerCase().includes(q);
-          return matchAlbum && matchQ;
-        });
-
-        filtered.sort(function (a, b) {
-          if (sort === 'price_desc') return (b.price * b.qty) - (a.price * a.qty);
-          if (sort === 'name_asc') return a.name.localeCompare(b.name);
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        });
-
-        const container = $('cardsContainer');
+        const albumsList = Object.values(buildAlbumsSummary());
+        const grid = $('unlockedAlbumsGrid');
         const emptyBox = $('emptyColBox');
-        if (!container || !emptyBox) return;
+        if (!grid || !emptyBox) return;
 
-        if (filtered.length === 0) {
-          container.innerHTML = '';
+        if (albumsList.length === 0) {
+          grid.innerHTML = '';
           emptyBox.classList.remove('hidden');
           return;
         }
 
         emptyBox.classList.add('hidden');
-        container.innerHTML = filtered.map(function (c) {
-          const img = c.thumb
-            ? '<img src="' + c.thumb + '" alt="' + escapeHtml(c.name) + '" class="w-14 h-20 object-cover rounded-xl border border-slate-700 shrink-0" />'
-            : '<div class="w-14 h-20 rounded-xl bg-surface-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">TCG</div>';
+        grid.innerHTML = albumsList.map(function (a) {
+          const uniqueCount = Object.keys(a.uniqueOwnedSet).length;
+          const totalRef = a.officialTotal || uniqueCount || 1;
+          const pct = Math.min(100, Math.round((uniqueCount / totalRef) * 100));
 
           return (
-            '<div class="bg-surface-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">' +
-              img +
-              '<div class="flex-1 min-w-0">' +
-                '<div class="flex items-start justify-between gap-2">' +
-                  '<p class="text-sm font-extrabold text-white truncate">' + escapeHtml(c.name) + '</p>' +
-                  '<button type="button" data-del-id="' + c.id + '" class="del-card-btn text-xs text-rose-400 font-bold px-2 py-0.5 rounded bg-rose-500/10">Eliminar</button>' +
+            '<button type="button" data-open-album="' + escapeHtml(a.key) + '" class="open-album-card text-left bg-surface-900 hover:bg-surface-850 active:scale-[0.99] border border-slate-800 hover:border-amber-400/60 rounded-3xl p-4 space-y-2.5 shadow-lg transition">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="px-2.5 py-0.5 rounded-lg bg-black border border-amber-500/50 text-xs font-extrabold text-amber-300">' +
+                  (a.setCode ? escapeHtml(a.setCode) : 'SET') +
+                '</span>' +
+                '<span class="text-xs font-extrabold text-emerald-400">' + formatEur(a.totalEur) + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<p class="text-sm font-extrabold text-white truncate">' + escapeHtml(a.setName) + '</p>' +
+                '<p class="text-[11px] text-slate-400 mt-0.5">' + escapeHtml(a.era) + '</p>' +
+              '</div>' +
+              '<div class="space-y-1">' +
+                '<div class="flex items-center justify-between text-[11px]">' +
+                  '<span class="font-bold text-slate-300">' + uniqueCount + ' / ' + (a.officialTotal || uniqueCount) + ' cartas</span>' +
+                  '<span class="font-extrabold text-cyan-300">' + pct + '%</span>' +
                 '</div>' +
-                '<p class="text-[11px] text-slate-400 truncate mt-0.5">' +
-                  (c.setCode ? '<span class="px-1.5 py-0.2 bg-black border border-slate-600 rounded text-[10px] font-extrabold text-white mr-1">' + escapeHtml(c.setCode) + '</span>' : '') +
-                  escapeHtml(c.setName) + ' · ' + escapeHtml(c.number) + ' · ' + escapeHtml(c.lang) +
-                '</p>' +
-                '<div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-800">' +
-                  '<span class="text-sm font-extrabold text-emerald-400">' + formatEur(c.price * c.qty) + '</span>' +
-                  '<div class="flex items-center gap-1.5 bg-surface-800 rounded-xl px-1.5 py-0.5 border border-slate-700">' +
-                    '<button type="button" data-qty-id="' + c.id + '" data-delta="-1" class="qty-btn w-7 h-7 font-bold text-slate-200">-</button>' +
-                    '<span class="text-xs font-extrabold text-white px-1">' + c.qty + '</span>' +
-                    '<button type="button" data-qty-id="' + c.id + '" data-delta="1" class="qty-btn w-7 h-7 font-bold text-slate-200">+</button>' +
-                  '</div>' +
+                '<div class="w-full h-2 bg-surface-950 rounded-full overflow-hidden border border-slate-800">' +
+                  '<div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400" style="width:' + pct + '%"></div>' +
                 '</div>' +
               '</div>' +
+              '<p class="text-[11px] font-bold text-indigo-300 pt-0.5">Abrir álbum completo 001 → fin ›</p>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      async function openSetBinder(albumKey) {
+        const setObj = findSetByCode(albumKey);
+        activeBinderSet = setObj || {
+          code: albumKey.replace('CUSTOM::', '').toUpperCase(),
+          tcgdex: '',
+          es: albumKey.replace('CUSTOM::', ''),
+          en: albumKey.replace('CUSTOM::', ''),
+          total: 0
+        };
+        binderFilter = 'all';
+        if ($('inputBinderSearch')) $('inputBinderSearch').value = '';
+
+        $('albumsOverviewView')?.classList.add('hidden');
+        $('setBinderView')?.classList.remove('hidden');
+
+        if ($('binderCodeBadge')) $('binderCodeBadge').textContent = activeBinderSet.code || 'SET';
+        if ($('binderTitle')) $('binderTitle').textContent = activeBinderSet.es;
+
+        // Actualizar botones de filtro
+        document.querySelectorAll('.binder-filter-btn').forEach(function (b) {
+          const isAll = b.getAttribute('data-bfilter') === 'all';
+          b.className = 'binder-filter-btn py-1.5 rounded-lg text-xs ' +
+            (isAll ? 'font-extrabold bg-indigo-600 text-white' : 'font-bold text-slate-400');
+        });
+
+        // Cargar todas las cartas oficiales del set (001 hasta el final)
+        if (activeBinderSet.tcgdex && setCatalogCache[activeBinderSet.tcgdex]) {
+          activeBinderCards = setCatalogCache[activeBinderSet.tcgdex];
+          renderSetBinderView();
+          return;
+        }
+
+        $('binderCardsGrid').innerHTML = '';
+        $('binderLoadingBox')?.classList.remove('hidden');
+
+        let loadedList = [];
+        if (activeBinderSet.tcgdex) {
+          for (const lang of ['es', 'en']) {
+            try {
+              const res = await fetch('https://api.tcgdex.net/v2/' + lang + '/sets/' + encodeURIComponent(activeBinderSet.tcgdex));
+              if (res.ok) {
+                const data = await res.json();
+                if (data && Array.isArray(data.cards) && data.cards.length > 0) {
+                  const totalOfficial = data.cardCount?.official || activeBinderSet.total || data.cards.length;
+                  loadedList = data.cards.map(function (item) {
+                    return {
+                      localId: String(item.localId || ''),
+                      name: item.name || ('Carta #' + item.localId),
+                      number: String(item.localId || '') + '/' + totalOfficial,
+                      imageUrl: item.image ? item.image + '/low.webp' : '',
+                      hiResUrl: item.image ? item.image + '/high.webp' : '',
+                      lang: lang.toUpperCase()
+                    };
+                  });
+                  // Ordenar numéricamente de 001 hasta el final (incluyendo secretas)
+                  loadedList.sort(function (a, b) {
+                    const na = parseInt(a.localId.replace(/\D/g, ''), 10) || 9999;
+                    const nb = parseInt(b.localId.replace(/\D/g, ''), 10) || 9999;
+                    if (na !== nb) return na - nb;
+                    return a.localId.localeCompare(b.localId);
+                  });
+                  setCatalogCache[activeBinderSet.tcgdex] = loadedList;
+                  break;
+                }
+              }
+            } catch (e) {}
+          }
+        }
+
+        // Si el set aún no está en la API online, generar los huecos numerados 001 -> total
+        if (loadedList.length === 0 && activeBinderSet.total > 0) {
+          const padLen = String(activeBinderSet.total).length;
+          for (let i = 1; i <= activeBinderSet.total; i++) {
+            const lid = String(i).padStart(padLen, '0');
+            loadedList.push({
+              localId: lid,
+              name: activeBinderSet.es + ' #' + lid,
+              number: lid + '/' + activeBinderSet.total,
+              imageUrl: '',
+              hiResUrl: '',
+              lang: 'ES'
+            });
+          }
+        }
+
+        $('binderLoadingBox')?.classList.add('hidden');
+        activeBinderCards = loadedList;
+        renderSetBinderView();
+      }
+
+      function findOwnedCardEntry(setCode, localId) {
+        const cleanLid = String(localId || '').replace(/^0+/, '') || String(localId || '');
+        return cards.find(function (c) {
+          const sameSet = normalizeAlbumCode(c.setCode, c.setName) === setCode;
+          const cLid = String(c.number || '').split('/')[0].replace(/^0+/, '') || String(c.number || '').split('/')[0];
+          return sameSet && cLid === cleanLid;
+        });
+      }
+
+      function renderSetBinderView() {
+        if (!activeBinderSet) return;
+        const grid = $('binderCardsGrid');
+        if (!grid) return;
+
+        const q = ($('inputBinderSearch')?.value || '').trim().toLowerCase();
+        let ownedUnique = 0;
+        let totalSetEur = 0;
+
+        activeBinderCards.forEach(function (item) {
+          const owned = findOwnedCardEntry(activeBinderSet.code, item.localId);
+          if (owned) {
+            ownedUnique += 1;
+            totalSetEur += (owned.price || 0) * (owned.qty || 1);
+          }
+        });
+
+        const totalCards = activeBinderCards.length || activeBinderSet.total || 1;
+        const pct = Math.min(100, Math.round((ownedUnique / totalCards) * 100));
+
+        if ($('binderSubtitle')) {
+          $('binderSubtitle').textContent = ownedUnique + ' / ' + totalCards + ' cartas · ' + formatEur(totalSetEur);
+        }
+        if ($('binderPercentBadge')) $('binderPercentBadge').textContent = pct + '%';
+        if ($('binderProgressBar')) $('binderProgressBar').style.width = pct + '%';
+
+        const visible = activeBinderCards.filter(function (item) {
+          const owned = Boolean(findOwnedCardEntry(activeBinderSet.code, item.localId));
+          if (binderFilter === 'owned' && !owned) return false;
+          if (binderFilter === 'missing' && owned) return false;
+          if (q) {
+            return item.name.toLowerCase().includes(q) || item.localId.toLowerCase().includes(q);
+          }
+          return true;
+        });
+
+        if (visible.length === 0) {
+          grid.innerHTML = '<div class="col-span-full bg-surface-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No hay cartas en este filtro.</div>';
+          return;
+        }
+
+        grid.innerHTML = visible.map(function (item) {
+          const owned = findOwnedCardEntry(activeBinderSet.code, item.localId);
+          const isOwned = Boolean(owned);
+          const imgSrc = owned?.thumb || item.imageUrl;
+
+          const mediaHtml = imgSrc
+            ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" class="w-full aspect-[2.5/3.5] object-contain rounded-xl ' + (isOwned ? '' : 'opacity-45 grayscale') + '" />'
+            : '<div class="w-full aspect-[2.5/3.5] rounded-xl bg-surface-950 border border-slate-800 flex flex-col items-center justify-center p-2 text-center ' + (isOwned ? '' : 'opacity-50') + '">' +
+                '<span class="text-xs font-extrabold text-slate-400">#' + escapeHtml(item.localId) + '</span>' +
+              '</div>';
+
+          const actionHtml = isOwned
+            ? '<div class="flex items-center justify-between gap-1 pt-1">' +
+                '<span class="text-[11px] font-extrabold text-emerald-400">' + formatEur((owned.price || 0) * (owned.qty || 1)) + '</span>' +
+                '<div class="flex items-center bg-surface-950 border border-emerald-500/40 rounded-lg px-1">' +
+                  '<button type="button" data-bqty-lid="' + escapeHtml(item.localId) + '" data-delta="-1" class="binder-qty-btn w-6 h-6 text-xs font-extrabold text-slate-200">-</button>' +
+                  '<span class="text-[11px] font-extrabold text-emerald-300 px-1">' + owned.qty + '</span>' +
+                  '<button type="button" data-bqty-lid="' + escapeHtml(item.localId) + '" data-delta="1" class="binder-qty-btn w-6 h-6 text-xs font-extrabold text-slate-200">+</button>' +
+                '</div>' +
+              '</div>'
+            : '<button type="button" data-badd-lid="' + escapeHtml(item.localId) + '" class="binder-add-btn w-full min-h-[34px] mt-1 rounded-xl bg-indigo-600/85 hover:bg-indigo-500 active:scale-95 text-white text-[11px] font-extrabold">' +
+                '+ Añadir' +
+              '</button>';
+
+          return (
+            '<div class="bg-surface-900 border ' + (isOwned ? 'border-emerald-500/50' : 'border-slate-800') + ' rounded-2xl p-2 flex flex-col justify-between space-y-1.5">' +
+              '<div data-bdetail-lid="' + escapeHtml(item.localId) + '" class="binder-detail-trigger cursor-pointer space-y-1.5">' +
+                '<div class="relative">' +
+                  mediaHtml +
+                  '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-extrabold ' + (isOwned ? 'text-emerald-300' : 'text-slate-300') + '">' +
+                    escapeHtml(item.number) +
+                  '</span>' +
+                '</div>' +
+                '<p class="text-xs font-extrabold ' + (isOwned ? 'text-white' : 'text-slate-400') + ' truncate">' + escapeHtml(item.name) + '</p>' +
+              '</div>' +
+              actionHtml +
             '</div>'
           );
         }).join('');
+      }
+
+      async function quickAddFromBinder(localId) {
+        if (!activeBinderSet) return;
+        const item = activeBinderCards.find(function (x) { return x.localId === localId; });
+        if (!item) return;
+
+        let owned = findOwnedCardEntry(activeBinderSet.code, localId);
+        if (owned) {
+          owned.qty = (owned.qty || 1) + 1;
+          saveState();
+          renderSetBinderView();
+          return;
+        }
+
+        const newEntry = {
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: item.name,
+          game: 'Pokémon TCG',
+          setCode: activeBinderSet.code,
+          setName: activeBinderSet.es,
+          number: item.number,
+          rarity: 'Oficial',
+          variant: 'Normal',
+          lang: item.lang || 'ES',
+          condition: 'NM (Near Mint)',
+          qty: 1,
+          price: 0,
+          imageUrl: item.imageUrl || '',
+          thumb: '',
+          createdAt: new Date().toISOString()
+        };
+
+        cards.unshift(newEntry);
+        saveState();
+        renderSetBinderView();
+        notify('Añadida: ' + item.name + ' (' + item.number + ')', 'success');
+
+        // Intentar obtener precio medio de Cardmarket en segundo plano
+        try {
+          const cleanNum = localId.replace(/^0+/, '') || localId;
+          const q = 'number:' + cleanNum + (activeBinderSet.ptcg ? ' set.id:' + activeBinderSet.ptcg : '');
+          const res = await fetch('https://api.pokemontcg.io/v2/cards?q=' + encodeURIComponent(q) + '&pageSize=1');
+          if (res.ok) {
+            const json = await res.json();
+            const cardData = json?.data?.[0];
+            const cm = cardData?.cardmarket?.prices || {};
+            const avg = Number(cm.averageSellPrice || cm.trendPrice || cm.lowPrice || 0);
+            if (avg > 0) {
+              newEntry.price = +avg.toFixed(2);
+              if (cardData?.rarity) newEntry.rarity = cardData.rarity;
+              saveState();
+              renderSetBinderView();
+            }
+          }
+        } catch (e) {}
+      }
+
+      function openCardDetailModal(localId) {
+        if (!activeBinderSet) return;
+        const item = activeBinderCards.find(function (x) { return x.localId === localId; });
+        if (!item) return;
+        const owned = findOwnedCardEntry(activeBinderSet.code, localId);
+        detailModalCard = { item: item, set: activeBinderSet };
+
+        if ($('detailSetBadge')) $('detailSetBadge').textContent = activeBinderSet.code + ' · ' + item.number;
+        if ($('detailCardName')) $('detailCardName').textContent = item.name;
+        if ($('detailCardMeta')) $('detailCardMeta').textContent = activeBinderSet.es + (owned?.rarity ? ' · ' + owned.rarity : '');
+        if ($('detailCardImg')) {
+          $('detailCardImg').src = owned?.thumb || item.hiResUrl || item.imageUrl || '';
+        }
+        if ($('detailPriceInput')) $('detailPriceInput').value = Number(owned?.price || 0).toFixed(2);
+        if ($('detailVariantSelect')) $('detailVariantSelect').value = owned?.variant || 'Normal';
+        if ($('detailLangSelect')) $('detailLangSelect').value = owned?.lang || item.lang || 'ES';
+        if ($('detailQtyInput')) $('detailQtyInput').value = owned ? owned.qty : 1;
+        if ($('detailTcgColLink')) {
+          $('detailTcgColLink').href = 'https://www.tcgcollector.com/cards?cardsSearch=' + encodeURIComponent(item.name + ' ' + item.number);
+        }
+
+        $('modalCardDetail')?.classList.remove('hidden');
       }
 
       function renderSummaryTab() {
@@ -1641,11 +2062,12 @@
           return;
         }
         box.innerHTML = albums.map(function (a) {
+          const uniqueCount = Object.keys(a.uniqueOwnedSet).length;
           return (
             '<div class="flex items-center justify-between bg-surface-850 border border-slate-800 rounded-2xl p-3">' +
               '<div class="min-w-0">' +
                 '<p class="text-xs font-extrabold text-white truncate">' + (a.setCode ? '[' + escapeHtml(a.setCode) + '] ' : '') + escapeHtml(a.setName) + '</p>' +
-                '<p class="text-[10px] text-slate-400">' + a.totalQty + ' cartas registradas</p>' +
+                '<p class="text-[10px] text-slate-400">' + uniqueCount + ' / ' + (a.officialTotal || uniqueCount) + ' únicas · ' + a.totalQty + ' copias</p>' +
               '</div>' +
               '<span class="text-xs font-extrabold text-emerald-400 shrink-0">' + formatEur(a.totalEur) + '</span>' +
             '</div>'
@@ -1717,8 +2139,10 @@
         $('btnGoToScannerEmpty')?.addEventListener('click', function () { switchTab('scanner'); });
 
         // Modales Sets y API
-        $('btnOpenSets')?.addEventListener('click', openSetsModal);
-        $('btnOpenSetsInline')?.addEventListener('click', openSetsModal);
+        $('btnOpenSets')?.addEventListener('click', function () { openSetsModal('scanner'); });
+        $('btnOpenSetsInline')?.addEventListener('click', function () { openSetsModal('scanner'); });
+        $('btnUnlockCollectionModal')?.addEventListener('click', function () { openSetsModal('unlock'); });
+        $('btnUnlockEmpty')?.addEventListener('click', function () { openSetsModal('unlock'); });
         $('btnCloseSets')?.addEventListener('click', closeSetsModal);
         $('inputSetDictSearch')?.addEventListener('input', renderSetDict);
         $('selectSetDictEra')?.addEventListener('change', renderSetDict);
@@ -1730,6 +2154,13 @@
           const setObj = findSetByCode(code);
           if (!setObj) return;
           closeSetsModal();
+
+          if (setsModalMode === 'unlock') {
+            switchTab('collection');
+            unlockAlbumByCode(setObj.code);
+            return;
+          }
+
           $('fieldSetCode').value = setObj.code;
           $('fieldSetName').value = setObj.es;
           $('badgeSetCode').textContent = 'SET: ' + setObj.code;
@@ -1744,109 +2175,109 @@
 
         $('btnOpenApi')?.addEventListener('click', function () {
           if ($('inputApiKey')) $('inputApiKey').value = localStorage.getItem(STORAGE_API_KEY) || '';
-          $('modalApi')?.classList.remove('hidden');
-        });
-        $('btnCloseApi')?.addEventListener('click', function () { $('modalApi')?.classList.add('hidden'); });
-        $('btnSaveApiKey')?.addEventListener('click', function () {
-          const val = ($('inputApiKey')?.value || '').trim();
-          if (val) localStorage.setItem(STORAGE_API_KEY, val);
-          else localStorage.removeItem(STORAGE_API_KEY);
-          updateApiIndicator();
-          $('modalApi')?.classList.add('hidden');
-          notify('Configuración de API actualizada', 'success');
-        });
-        $('btnClearApiKey')?.addEventListener('click', function () {
-          localStorage.removeItem(STORAGE_API_KEY);
-          if ($('inputApiKey')) $('inputApiKey').value = '';
-          updateApiIndicator();
-          $('modalApi')?.classList.add('hidden');
-          notify('Clave borrada', 'info');
+        // Eventos en pestaña Colecciones y Álbum Completo
+        $('unlockedAlbumsGrid')?.addEventListener('click', function (e) {
+          const cardBtn = e.target.closest('.open-album-card');
+          if (!cardBtn) return;
+          const key = cardBtn.getAttribute('data-open-album');
+          if (key) openSetBinder(key);
         });
 
-        // Cámara y Subida de Foto
-        $('btnStartCameraCenter')?.addEventListener('click', startCamera);
-        $('btnStartCameraBar')?.addEventListener('click', startCamera);
-        $('btnCapture')?.addEventListener('click', captureFromVideo);
-        $('btnTorch')?.addEventListener('click', toggleTorch);
-        $('inputPhotoFile')?.addEventListener('change', handlePhotoUpload);
-        $('btnResetCamera')?.addEventListener('click', function () {
-          $('previewImg')?.classList.add('hidden');
-          $('btnResetCamera')?.classList.add('hidden');
-          $('btnStartCameraBar')?.classList.remove('hidden');
-          startCamera();
+        $('btnBackToAlbums')?.addEventListener('click', showAlbumsOverview);
+
+        document.querySelectorAll('.binder-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            binderFilter = btn.getAttribute('data-bfilter') || 'all';
+            document.querySelectorAll('.binder-filter-btn').forEach(function (b) {
+              const active = b === btn;
+              b.className = 'binder-filter-btn py-1.5 rounded-lg text-xs ' +
+                (active ? 'font-extrabold bg-indigo-600 text-white' : 'font-bold text-slate-400');
+            });
+            renderSetBinderView();
+          });
         });
 
-        // Ficha de escaneo y candidatos
-        $('btnQuickSearch')?.addEventListener('click', handleQuickSearch);
-        $('inputQuickSearch')?.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleQuickSearch();
+        $('inputBinderSearch')?.addEventListener('input', renderSetBinderView);
+
+        $('binderCardsGrid')?.addEventListener('click', function (e) {
+          const addBtn = e.target.closest('.binder-add-btn');
+          if (addBtn) {
+            const lid = addBtn.getAttribute('data-badd-lid');
+            if (lid) quickAddFromBinder(lid);
+            return;
           }
-        });
 
-        $('candidatesRow')?.addEventListener('click', function (e) {
-          const btn = e.target.closest('.cand-btn');
-          if (!btn) return;
-          const idx = parseInt(btn.getAttribute('data-cand-idx'), 10);
-          if (!isNaN(idx) && currentCandidates[idx]) {
-            applyCandidateToForm(currentCandidates[idx]);
-            notify('Seleccionada: ' + currentCandidates[idx].name, 'success');
-          }
-        });
-
-        $('fieldSetCode')?.addEventListener('input', function () {
-          const code = ($('fieldSetCode')?.value || '').trim().toUpperCase();
-          $('badgeSetCode').textContent = 'SET: ' + (code || '---');
-          const found = findSetByCode(code);
-          if (found) $('fieldSetName').value = found.es;
-        });
-
-        $('fieldName')?.addEventListener('input', updateExternalLinks);
-        $('fieldNumber')?.addEventListener('input', updateExternalLinks);
-        $('btnSaveCard')?.addEventListener('click', saveCurrentCard);
-
-        // Eventos en pestaña Colecciones
-        $('btnShowAllAlbums')?.addEventListener('click', function () {
-          activeAlbumKey = 'ALL';
-          renderCollectionTab();
-        });
-
-        $('albumsListRow')?.addEventListener('click', function (e) {
-          const btn = e.target.closest('.album-pill-btn');
-          if (!btn) return;
-          activeAlbumKey = btn.getAttribute('data-album-id') || 'ALL';
-          renderCollectionTab();
-        });
-
-        $('inputColSearch')?.addEventListener('input', renderCollectionTab);
-        $('selectColSort')?.addEventListener('change', renderCollectionTab);
-
-        $('cardsContainer')?.addEventListener('click', function (e) {
-          const qtyBtn = e.target.closest('.qty-btn');
-          if (qtyBtn) {
-            const id = qtyBtn.getAttribute('data-qty-id');
+          const qtyBtn = e.target.closest('.binder-qty-btn');
+          if (qtyBtn && activeBinderSet) {
+            const lid = qtyBtn.getAttribute('data-bqty-lid');
             const delta = parseInt(qtyBtn.getAttribute('data-delta'), 10) || 0;
-            const item = cards.find(function (c) { return c.id === id; });
-            if (item) {
-              item.qty = (item.qty || 1) + delta;
-              if (item.qty <= 0) {
-                cards = cards.filter(function (c) { return c.id !== id; });
+            const owned = findOwnedCardEntry(activeBinderSet.code, lid);
+            if (owned) {
+              owned.qty = (owned.qty || 1) + delta;
+              if (owned.qty <= 0) {
+                cards = cards.filter(function (c) { return c.id !== owned.id; });
               }
               saveState();
-              renderCollectionTab();
+              renderSetBinderView();
             }
             return;
           }
 
-          const delBtn = e.target.closest('.del-card-btn');
-          if (delBtn) {
-            const id = delBtn.getAttribute('data-del-id');
-            cards = cards.filter(function (c) { return c.id !== id; });
-            saveState();
-            renderCollectionTab();
-            notify('Carta eliminada', 'info');
+          const detTrigger = e.target.closest('.binder-detail-trigger');
+          if (detTrigger) {
+            const lid = detTrigger.getAttribute('data-bdetail-lid');
+            if (lid) openCardDetailModal(lid);
           }
+        });
+
+        // Modal detalle de carta del álbum
+        $('btnCloseCardDetail')?.addEventListener('click', function () {
+          $('modalCardDetail')?.classList.add('hidden');
+        });
+
+        $('btnSaveDetailCard')?.addEventListener('click', function () {
+          if (!detailModalCard) return;
+          const item = detailModalCard.item;
+          const setObj = detailModalCard.set;
+          const qty = Math.max(0, parseInt($('detailQtyInput')?.value || '0', 10) || 0);
+          const price = Math.max(0, parseFloat($('detailPriceInput')?.value || '0') || 0);
+          const variant = $('detailVariantSelect')?.value || 'Normal';
+          const lang = $('detailLangSelect')?.value || 'ES';
+
+          const existing = findOwnedCardEntry(setObj.code, item.localId);
+          if (qty === 0) {
+            if (existing) {
+              cards = cards.filter(function (c) { return c.id !== existing.id; });
+            }
+          } else if (existing) {
+            existing.qty = qty;
+            existing.price = price;
+            existing.variant = variant;
+            existing.lang = lang;
+          } else {
+            cards.unshift({
+              id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: item.name,
+              game: 'Pokémon TCG',
+              setCode: setObj.code,
+              setName: setObj.es,
+              number: item.number,
+              rarity: 'Oficial',
+              variant: variant,
+              lang: lang,
+              condition: 'NM (Near Mint)',
+              qty: qty,
+              price: price,
+              imageUrl: item.imageUrl || '',
+              thumb: '',
+              createdAt: new Date().toISOString()
+            });
+          }
+
+          saveState();
+          $('modalCardDetail')?.classList.add('hidden');
+          renderSetBinderView();
+          notify('Álbum actualizado', 'success');
         });
 
         // Exportación / Importación en Resumen
