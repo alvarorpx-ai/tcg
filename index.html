@@ -99,11 +99,16 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent truncate">
             TCG Lens & Vault
           </h1>
-          <p class="text-xs text-slate-400 truncate" id="engineStatusLabel">OCR ROI + Catálogo TCG Collector</p>
+          <p class="text-xs text-slate-400 truncate" id="engineStatusLabel">Lector Código Set (SSP ES) + Catálogo</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Botón Diccionario de Abreviaturas de Colecciones -->
+        <button onclick="openSetDictModal()" class="h-10 px-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-amber-500/40 text-amber-300 flex items-center gap-1.5 text-xs font-extrabold transition active:scale-95" title="Diccionario completo de abreviaturas de colecciones Pokémon">
+          <span>Sets</span>
+        </button>
+
         <!-- Botón Configuración API Gemini -->
         <button onclick="openApiModal()" id="apiKeyStatusBtn" class="h-10 px-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-300 flex items-center gap-1.5 text-xs font-bold transition active:scale-95" title="Configurar Gemini API Key para precisión 99%">
           <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -156,10 +161,10 @@
       <!-- Selectores rápidos previos al escaneo -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3">
-          <label for="gameSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Juego (TCG Collector)</label>
+          <label for="gameSelect" class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Juego TCG</label>
           <select id="gameSelect" class="w-full min-h-[44px] bg-surface-800 text-slate-100 font-semibold rounded-xl px-3 py-2 border border-slate-700/70 focus:outline-none focus:border-indigo-500">
+            <option value="Pokémon TCG">Pokémon TCG (Código Set)</option>
             <option value="Auto-detectar">Auto-detectar</option>
-            <option value="Pokémon TCG">Pokémon TCG</option>
             <option value="One Piece Card Game">One Piece Card Game</option>
             <option value="Magic: The Gathering">Magic: The Gathering</option>
             <option value="Yu-Gi-Oh!">Yu-Gi-Oh!</option>
@@ -203,25 +208,25 @@
               <p class="text-base font-extrabold text-white">Escanea tu carta TCG</p>
               <p class="text-xs text-slate-400 mt-1 max-w-xs">Cámara nativa 1x sin zoom. Compatible con todo el catálogo de TCG Collector.</p>
             </div>
-            <button id="startCameraBtn" onclick="startCamera()" class="min-h-[48px] px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              Activar Cámara
-            </button>
-          </div>
-
-          <!-- Overlay Marco Guía TCG (Ratio exacto 2.5 : 3.5) -->
+          <!-- Overlay Marco Guía TCG (Ratio exacto 2.5 : 3.5) con punto de mira en esquina inferior izquierda -->
           <div id="cardGuideOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center p-3 hidden">
             <div class="relative h-[88%] max-w-[84%] aspect-[2.5/3.5] rounded-2xl border-2 border-cyan-400/80 shadow-[0_0_0_9999px_rgba(7,11,20,0.38)] overflow-hidden">
               <span class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-white rounded-tl-xl"></span>
               <span class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-white rounded-tr-xl"></span>
-              <span class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-white rounded-bl-xl"></span>
+              <span class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-amber-400 rounded-bl-xl"></span>
               <span class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-white rounded-br-xl"></span>
               <div class="animate-scanline absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee]"></div>
-              <div class="absolute bottom-2 inset-x-0 text-center">
-                <span class="bg-black/75 backdrop-blur-sm text-[11px] font-semibold text-cyan-200 px-3 py-1 rounded-full">
-                  Cámara 1x · Centra título y número inferior
+
+              <!-- Recuadro objetivo de esquina inferior izquierda para código SSP ES 208/191 -->
+              <div class="absolute bottom-8 left-2.5 w-[54%] h-[15%] rounded-xl border-2 border-amber-400 bg-amber-400/10 flex items-center justify-center px-1.5 shadow-[0_0_14px_rgba(251,191,36,0.35)]">
+                <span class="text-[9px] font-extrabold tracking-tight text-amber-200 bg-black/80 px-1.5 py-0.5 rounded">
+                  [H] [SSP ES] 208/191
+                </span>
+              </div>
+
+              <div class="absolute bottom-1.5 inset-x-0 text-center">
+                <span class="bg-black/80 backdrop-blur-sm text-[10px] font-bold text-cyan-200 px-2.5 py-0.5 rounded-full">
+                  Cámara 1x · Encuadra el código inferior izquierdo
                 </span>
               </div>
             </div>
@@ -280,6 +285,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span id="resGameBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pokémon TCG</span>
+              <span id="resSetCodeBadge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">SET: ---</span>
               <span id="resLangBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/35">🌐 Español (ES)</span>
               <span id="resTrendBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Mercado</span>
             </div>
@@ -287,17 +293,27 @@
           </div>
           <button onclick="hideResultCard()" class="w-10 h-10 rounded-xl bg-surface-800 text-slate-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Cerrar resultado">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <!-- Barra de búsqueda rápida en catálogo TCG Collector / APIs oficiales -->
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Barra de búsqueda rápida por Código Set (ej: SSP 208/191) o Nombre -->
         <div class="bg-surface-850 border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300">Catálogo Visual Multi-TCG (Toca la carta exacta)</label>
-            <span id="catalogCountBadge" class="text-[10px] font-bold text-slate-400"></span>
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300">Buscar por Abreviatura + Nº (ej. SSP 208/191)</label>
+            <button type="button" onclick="openSetDictModal(true)" class="text-[11px] font-extrabold text-amber-300 hover:underline shrink-0">
+              Ver siglas →
+            </button>
           </div>
           <div class="flex gap-2">
-            <input id="quickLookupInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();manualCatalogLookup();}" placeholder="Nombre o nº (ej: Dugtrio 208/191, OP05-119)" class="flex-1 min-h-[44px] bg-surface-950 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <input id="quickLookupInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();manualCatalogLookup();}" placeholder="Ej: SSP 208/191, PRE 101/131, Dugtrio..." class="flex-1 min-h-[44px] bg-surface-950 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
             <button onclick="manualCatalogLookup()" id="quickLookupBtn" class="min-h-[44px] px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white font-extrabold text-xs shrink-0 transition">
               Buscar
             </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span id="catalogCountBadge" class="text-[10px] font-bold text-slate-400"></span>
           </div>
           <!-- Carrusel de candidatos visuales oficiales para confirmar en 1 toque -->
           <div id="catalogCandidatesRow" class="hidden flex gap-2.5 overflow-x-auto pt-1 pb-1 snap-x"></div>
@@ -328,7 +344,10 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Colección / Set</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-slate-300">Colección / Set</label>
+                <span class="text-[10px] font-extrabold text-amber-300" id="editSetCodeHint">Sigla: ---</span>
+              </div>
               <input id="editSet" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
             </div>
 
@@ -341,6 +360,30 @@
                 <label class="block text-xs font-bold text-slate-300 mb-1">Copias</label>
                 <input id="editQty" type="number" min="1" max="999" value="1" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-indigo-500" />
               </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Sigla Set</label>
+              <input id="editSetCode" type="text" maxlength="6" oninput="onManualSetCodeChange()" placeholder="SSP" class="w-full min-h-[46px] bg-surface-800 border border-amber-500/40 rounded-xl px-2.5 py-2 uppercase font-extrabold text-amber-300 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Idioma</label>
+              <select id="editLanguage" onchange="syncEditedLanguage()" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-2.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="Español|ES">ES · Español</option>
+                <option value="Inglés|EN">EN · Inglés</option>
+                <option value="Japonés|JP">JP · Japonés</option>
+                <option value="Francés|FR">FR · Francés</option>
+                <option value="Alemán|DE">DE · Alemán</option>
+                <option value="Italiano|IT">IT · Italiano</option>
+                <option value="Coreano|KR">KR · Coreano</option>
+                <option value="Portugués|PT">PT · Portugués</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Rareza</label>
+              <input id="editRarity" type="text" class="w-full min-h-[46px] bg-surface-800 border border-slate-700 rounded-xl px-2.5 py-2 text-slate-100 focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
@@ -542,37 +585,37 @@
       </div>
 
       <!-- Exportar / Importar / Copia de Seguridad -->
-      <div class="bg-surface-900 border border-slate-800 rounded-3xl p-4 space-y-3">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Copia de Seguridad y Exportación</h2>
-        <p class="text-xs text-slate-400">Descarga tu inventario en CSV para abrirlo en Excel/Google Sheets o guarda una copia completa en JSON.</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button onclick="exportCSV()" class="py-3 px-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Descargar CSV (Excel)
-          </button>
-
-          <button onclick="exportJSON()" class="py-3 px-4 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Exportar Backup JSON
-          </button>
+  <!-- Modal Diccionario Completo de Abreviaturas de Colecciones Pokémon -->
+  <div id="setDictModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-surface-900 border border-slate-700 rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Diccionario de Siglas Pokémon TCG</h3>
+          <p class="text-[11px] text-slate-400">Todas las abreviaturas oficiales (Mega, SV, SWSH, SM, XY, BW, HGSS, DP, EX, Classic)</p>
         </div>
-
-        <label for="importJsonInput" class="w-full cursor-pointer py-3 px-4 rounded-2xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          Importar Backup JSON
-        </label>
-        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+        <button onclick="closeSetDictModal()" class="w-9 h-9 rounded-xl bg-surface-800 text-slate-300 flex items-center justify-center shrink-0">✕</button>
       </div>
-    </section>
 
-  </main>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="setDictSearchInput" type="text" oninput="renderSetDictList()" placeholder="Buscar sigla (SSP, PRE, MEG, BS...)" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-3 text-white placeholder-slate-500" />
+        <select id="setDictEraFilter" onchange="renderSetDictList()" class="w-full min-h-[42px] bg-surface-800 border border-slate-700 rounded-xl px-3 text-slate-200 font-semibold">
+          <option value="ALL">Todas las Eras (120+ sets)</option>
+          <option value="Mega Evolution">Megaevolución (2025–2026)</option>
+          <option value="Scarlet & Violet">Escarlata y Púrpura (2023–2025)</option>
+          <option value="Sword & Shield">Espada y Escudo (2020–2023)</option>
+          <option value="Sun & Moon">Sol y Luna (2017–2019)</option>
+          <option value="XY">Serie XY (2013–2016)</option>
+          <option value="Black & White">Blanco y Negro (2011–2013)</option>
+          <option value="HGSS & Platinum">HGSS & Platino (2009–2011)</option>
+          <option value="Diamond & Pearl">Diamante y Perla (2007–2008)</option>
+          <option value="EX & e-Card">Serie EX & e-Card (2002–2007)</option>
+          <option value="Classic & Neo">Clásica / Wizards / Neo (1999–2002)</option>
+        </select>
+      </div>
+
+      <div id="setDictListContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+    </div>
+  </div>
 
   <!-- Modal Configuración Gemini API Key Opcional -->
   <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -703,6 +746,7 @@
     let torchEnabled = false;
     let currentThumbnailBase64 = "";
     let currentDetectedGame = "Pokémon TCG";
+    let currentDetectedSetCode = "";
     let currentDetectedLangName = "Español";
     let currentDetectedLangCode = "ES";
     let currentCatalogCandidates = [];
@@ -710,36 +754,266 @@
     let unlockedAlbumsMeta = {};
     let selectedCollectionFilter = "ALL";
     let groupByCollectionMode = true;
+    let setDictAssignToScan = false;
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadCollection();
-      syncUnlockedAlbumsMeta(false);
-      updateApiEngineUI();
-      updateHeaderStats();
-      renderCollection();
-      renderSummary();
-    });
+    // =========================================================================
+    // DICCIONARIO COMPLETO DE TODAS LAS ABREVIATURAS DE COLECCIONES POKÉMON TCG
+    // =========================================================================
+    const POKEMON_SET_DICTIONARY = [
+      // Era Megaevolución (2025-2026)
+      { code: 'MEG', tcgdexId: 'me01', ptcgId: 'me1', era: 'Mega Evolution', nameEs: 'Megaevolución', nameEn: 'Mega Evolution', total: 132 },
+      { code: 'PFL', tcgdexId: 'me02', ptcgId: 'me2', era: 'Mega Evolution', nameEs: 'Llamas Fantasmales', nameEn: 'Phantasmal Flames', total: 94 },
+      { code: 'ASC', tcgdexId: 'me02.5', ptcgId: 'me2pt5', era: 'Mega Evolution', nameEs: 'Héroes Ascendentes', nameEn: 'Ascended Heroes', total: 217 },
+      { code: 'POR', tcgdexId: 'me03', ptcgId: 'me3', era: 'Mega Evolution', nameEs: 'Equilibrio Perfecto', nameEn: 'Perfect Order', total: 88 },
+      { code: 'CRI', tcgdexId: 'me04', ptcgId: 'me4', era: 'Mega Evolution', nameEs: 'Invocación Carmesí', nameEn: 'Crimson Invocation', total: 140 },
+      { code: 'PBL', tcgdexId: 'me04.5', ptcgId: 'me4pt5', era: 'Mega Evolution', nameEs: 'Destello Primigenio', nameEn: 'Primal Blaze', total: 160 },
+      { code: '30C', tcgdexId: 'me30', ptcgId: 'me30', era: 'Mega Evolution', nameEs: 'Celebración 30.º Aniversario', nameEn: '30th Anniversary Celebration', total: 50 },
+      { code: 'DLR', tcgdexId: 'me05', ptcgId: 'me5', era: 'Mega Evolution', nameEs: 'Leyenda del Dragón', nameEn: 'Dragon Legend', total: 145 },
+      { code: 'MEP', tcgdexId: 'mep', ptcgId: 'mep', era: 'Mega Evolution', nameEs: 'Promos Estrella Negra ME', nameEn: 'MEP Black Star Promos', total: 100 },
 
-    function getActiveGeminiKey() {
-      const userKey = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
-      return userKey || defaultCanvasApiKey;
+      // Era Escarlata y Púrpura (2023-2025)
+      { code: 'SVI', tcgdexId: 'sv01', ptcgId: 'sv1', era: 'Scarlet & Violet', nameEs: 'Escarlata y Púrpura', nameEn: 'Scarlet & Violet', total: 198 },
+      { code: 'PAL', tcgdexId: 'sv02', ptcgId: 'sv2', era: 'Scarlet & Violet', nameEs: 'Evoluciones en Paldea', nameEn: 'Paldea Evolved', total: 193 },
+      { code: 'OBF', tcgdexId: 'sv03', ptcgId: 'sv3', era: 'Scarlet & Violet', nameEs: 'Llamas Obsidianas', nameEn: 'Obsidian Flames', total: 197 },
+      { code: 'MEW', tcgdexId: 'sv03.5', ptcgId: 'sv3pt5', era: 'Scarlet & Violet', nameEs: 'Escarlata y Púrpura - 151', nameEn: '151', total: 165 },
+      { code: 'PAR', tcgdexId: 'sv04', ptcgId: 'sv4', era: 'Scarlet & Violet', nameEs: 'Brecha Paradójica', nameEn: 'Paradox Rift', total: 182 },
+      { code: 'PAF', tcgdexId: 'sv04.5', ptcgId: 'sv4pt5', era: 'Scarlet & Violet', nameEs: 'Destinos de Paldea', nameEn: 'Paldean Fates', total: 91 },
+      { code: 'TEF', tcgdexId: 'sv05', ptcgId: 'sv5', era: 'Scarlet & Violet', nameEs: 'Fuerzas Temporales', nameEn: 'Temporal Forces', total: 162 },
+      { code: 'TWM', tcgdexId: 'sv06', ptcgId: 'sv6', era: 'Scarlet & Violet', nameEs: 'Mascarada Crepuscular', nameEn: 'Twilight Masquerade', total: 167 },
+      { code: 'SFA', tcgdexId: 'sv06.5', ptcgId: 'sv6pt5', era: 'Scarlet & Violet', nameEs: 'Fábula Sombría', nameEn: 'Shrouded Fable', total: 64 },
+      { code: 'SCR', tcgdexId: 'sv07', ptcgId: 'sv7', era: 'Scarlet & Violet', nameEs: 'Corona Astral', nameEn: 'Stellar Crown', total: 142 },
+      { code: 'SSP', tcgdexId: 'sv08', ptcgId: 'sv8', era: 'Scarlet & Violet', nameEs: 'Chispas Chispeantes', nameEn: 'Surging Sparks', total: 191 },
+      { code: 'PRE', tcgdexId: 'sv08.5', ptcgId: 'sv8pt5', era: 'Scarlet & Violet', nameEs: 'Evoluciones Prismáticas', nameEn: 'Prismatic Evolutions', total: 131 },
+      { code: 'JTG', tcgdexId: 'sv09', ptcgId: 'sv9', era: 'Scarlet & Violet', nameEs: 'Aventuras Compartidas', nameEn: 'Journey Together', total: 159 },
+      { code: 'DRI', tcgdexId: 'sv10', ptcgId: 'sv10', era: 'Scarlet & Violet', nameEs: 'Rivales Predestinados', nameEn: 'Destined Rivals', total: 182 },
+      { code: 'BLK', tcgdexId: 'sv10.5b', ptcgId: 'zsv10pt5', era: 'Scarlet & Violet', nameEs: 'Fulgor Negro', nameEn: 'Black Bolt', total: 86 },
+      { code: 'WHT', tcgdexId: 'sv10.5w', ptcgId: 'rsv10pt5', era: 'Scarlet & Violet', nameEs: 'Llama Blanca', nameEn: 'White Flare', total: 86 },
+      { code: 'SVP', tcgdexId: 'svp', ptcgId: 'svp', era: 'Scarlet & Violet', nameEs: 'Promos Estrella Negra SV', nameEn: 'SVP Black Star Promos', total: 220 },
+      { code: 'SVE', tcgdexId: 'sve', ptcgId: 'sve', era: 'Scarlet & Violet', nameEs: 'Energías Escarlata y Púrpura', nameEn: 'Scarlet & Violet Energies', total: 16 },
+
+      // Era Espada y Escudo (2020-2023)
+      { code: 'SSH', tcgdexId: 'swsh1', ptcgId: 'swsh1', era: 'Sword & Shield', nameEs: 'Espada y Escudo', nameEn: 'Sword & Shield', total: 202 },
+      { code: 'RCL', tcgdexId: 'swsh2', ptcgId: 'swsh2', era: 'Sword & Shield', nameEs: 'Choque Rebelde', nameEn: 'Rebel Clash', total: 192 },
+      { code: 'DAA', tcgdexId: 'swsh3', ptcgId: 'swsh3', era: 'Sword & Shield', nameEs: 'Oscuridad Incandescente', nameEn: 'Darkness Ablaze', total: 189 },
+      { code: 'CPA', tcgdexId: 'swsh3.5', ptcgId: 'swsh35', era: 'Sword & Shield', nameEs: 'Camino de Campeones', nameEn: "Champion's Path", total: 73 },
+      { code: 'VIV', tcgdexId: 'swsh4', ptcgId: 'swsh4', era: 'Sword & Shield', nameEs: 'Voltaje Vívido', nameEn: 'Vivid Voltage', total: 185 },
+      { code: 'SHF', tcgdexId: 'swsh4.5', ptcgId: 'swsh45', era: 'Sword & Shield', nameEs: 'Destinos Brillantes', nameEn: 'Shining Fates', total: 72 },
+      { code: 'BST', tcgdexId: 'swsh5', ptcgId: 'swsh5', era: 'Sword & Shield', nameEs: 'Estilos de Combate', nameEn: 'Battle Styles', total: 163 },
+      { code: 'CRE', tcgdexId: 'swsh6', ptcgId: 'swsh6', era: 'Sword & Shield', nameEs: 'Reinado Escalofriante', nameEn: 'Chilling Reign', total: 198 },
+      { code: 'EVS', tcgdexId: 'swsh7', ptcgId: 'swsh7', era: 'Sword & Shield', nameEs: 'Cielos Evolutivos', nameEn: 'Evolving Skies', total: 203 },
+      { code: 'CEL', tcgdexId: 'cel25', ptcgId: 'cel25', era: 'Sword & Shield', nameEs: 'Celebraciones', nameEn: 'Celebrations', total: 25 },
+      { code: 'FST', tcgdexId: 'swsh8', ptcgId: 'swsh8', era: 'Sword & Shield', nameEs: 'Golpe Fusión', nameEn: 'Fusion Strike', total: 264 },
+      { code: 'BRS', tcgdexId: 'swsh9', ptcgId: 'swsh9', era: 'Sword & Shield', nameEs: 'Astros Brillantes', nameEn: 'Brilliant Stars', total: 172 },
+      { code: 'ASR', tcgdexId: 'swsh10', ptcgId: 'swsh10', era: 'Sword & Shield', nameEs: 'Resplandor Astral', nameEn: 'Astral Radiance', total: 189 },
+      { code: 'PGO', tcgdexId: 'swsh10.5', ptcgId: 'pgo', era: 'Sword & Shield', nameEs: 'Pokémon GO', nameEn: 'Pokémon GO', total: 78 },
+      { code: 'LOR', tcgdexId: 'swsh11', ptcgId: 'swsh11', era: 'Sword & Shield', nameEs: 'Origen Perdido', nameEn: 'Lost Origin', total: 196 },
+      { code: 'SIT', tcgdexId: 'swsh12', ptcgId: 'swsh12', era: 'Sword & Shield', nameEs: 'Tempestad Plateada', nameEn: 'Silver Tempest', total: 195 },
+      { code: 'CRZ', tcgdexId: 'swsh12.5', ptcgId: 'swsh12pt5', era: 'Sword & Shield', nameEs: 'Cenit Supremo', nameEn: 'Crown Zenith', total: 159 },
+      { code: 'SWSH', tcgdexId: 'swshp', ptcgId: 'swshp', era: 'Sword & Shield', nameEs: 'Promos Estrella Negra SWSH', nameEn: 'SWSH Black Star Promos', total: 307 },
+
+      // Era Sol y Luna (2017-2019)
+      { code: 'SUM', tcgdexId: 'sm1', ptcgId: 'sm1', era: 'Sun & Moon', nameEs: 'Sol y Luna', nameEn: 'Sun & Moon', total: 149 },
+      { code: 'GRI', tcgdexId: 'sm2', ptcgId: 'sm2', era: 'Sun & Moon', nameEs: 'Albor de Guardianes', nameEn: 'Guardians Rising', total: 145 },
+      { code: 'BUS', tcgdexId: 'sm3', ptcgId: 'sm3', era: 'Sun & Moon', nameEs: 'Sombras Ardientes', nameEn: 'Burning Shadows', total: 147 },
+      { code: 'SLG', tcgdexId: 'sm3.5', ptcgId: 'sm35', era: 'Sun & Moon', nameEs: 'Leyendas Luminosas', nameEn: 'Shining Legends', total: 73 },
+      { code: 'CIN', tcgdexId: 'sm4', ptcgId: 'sm4', era: 'Sun & Moon', nameEs: 'Invasión Carmesí', nameEn: 'Crimson Invasion', total: 111 },
+      { code: 'UPR', tcgdexId: 'sm5', ptcgId: 'sm5', era: 'Sun & Moon', nameEs: 'Ultraprisma', nameEn: 'Ultra Prism', total: 156 },
+      { code: 'FLI', tcgdexId: 'sm6', ptcgId: 'sm6', era: 'Sun & Moon', nameEs: 'Luz Prohibida', nameEn: 'Forbidden Light', total: 131 },
+      { code: 'CES', tcgdexId: 'sm7', ptcgId: 'sm7', era: 'Sun & Moon', nameEs: 'Tormenta Celestial', nameEn: 'Celestial Storm', total: 168 },
+      { code: 'DRM', tcgdexId: 'sm7.5', ptcgId: 'sm75', era: 'Sun & Moon', nameEs: 'Majestad de Dragones', nameEn: 'Dragon Majesty', total: 70 },
+      { code: 'LOT', tcgdexId: 'sm8', ptcgId: 'sm8', era: 'Sun & Moon', nameEs: 'Truenos Perdidos', nameEn: 'Lost Thunder', total: 214 },
+      { code: 'TEU', tcgdexId: 'sm9', ptcgId: 'sm9', era: 'Sun & Moon', nameEs: 'Unión de Aliados', nameEn: 'Team Up', total: 181 },
+      { code: 'DET', tcgdexId: 'det1', ptcgId: 'det1', era: 'Sun & Moon', nameEs: 'Detective Pikachu', nameEn: 'Detective Pikachu', total: 18 },
+      { code: 'UNB', tcgdexId: 'sm10', ptcgId: 'sm10', era: 'Sun & Moon', nameEs: 'Vínculos Indestructibles', nameEn: 'Unbroken Bonds', total: 214 },
+      { code: 'UNM', tcgdexId: 'sm11', ptcgId: 'sm11', era: 'Sun & Moon', nameEs: 'Mentes Unidas', nameEn: 'Unified Minds', total: 236 },
+      { code: 'HIF', tcgdexId: 'sm115', ptcgId: 'sm115', era: 'Sun & Moon', nameEs: 'Destinos Ocultos', nameEn: 'Hidden Fates', total: 68 },
+      { code: 'CEC', tcgdexId: 'sm12', ptcgId: 'sm12', era: 'Sun & Moon', nameEs: 'Eclipse Cósmico', nameEn: 'Cosmic Eclipse', total: 236 },
+
+      // Serie XY (2013-2016)
+      { code: 'KSS', tcgdexId: 'xy0', ptcgId: 'xy0', era: 'XY', nameEs: 'Kit de Entrenador Kalos', nameEn: 'Kalos Starter Set', total: 39 },
+      { code: 'XY', tcgdexId: 'xy1', ptcgId: 'xy1', era: 'XY', nameEs: 'XY Base', nameEn: 'XY', total: 146 },
+      { code: 'FLF', tcgdexId: 'xy2', ptcgId: 'xy2', era: 'XY', nameEs: 'Destellos de Fuego', nameEn: 'Flashfire', total: 106 },
+      { code: 'FFI', tcgdexId: 'xy3', ptcgId: 'xy3', era: 'XY', nameEs: 'Puños Furiosos', nameEn: 'Furious Fists', total: 111 },
+      { code: 'PHF', tcgdexId: 'xy4', ptcgId: 'xy4', era: 'XY', nameEs: 'Fuerzas Fantasmales', nameEn: 'Phantom Forces', total: 119 },
+      { code: 'PRC', tcgdexId: 'xy5', ptcgId: 'xy5', era: 'XY', nameEs: 'Duelos Primigenios', nameEn: 'Primal Clash', total: 160 },
+      { code: 'DCR', tcgdexId: 'dc1', ptcgId: 'dc1', era: 'XY', nameEs: 'Doble Crisis', nameEn: 'Double Crisis', total: 34 },
+      { code: 'ROS', tcgdexId: 'xy6', ptcgId: 'xy6', era: 'XY', nameEs: 'Cielos Rugientes', nameEn: 'Roaring Skies', total: 108 },
+      { code: 'AOR', tcgdexId: 'xy7', ptcgId: 'xy7', era: 'XY', nameEs: 'Antiguos Orígenes', nameEn: 'Ancient Origins', total: 98 },
+      { code: 'BKT', tcgdexId: 'xy8', ptcgId: 'xy8', era: 'XY', nameEs: 'TURBOimpulso', nameEn: 'BREAKthrough', total: 162 },
+      { code: 'BKP', tcgdexId: 'xy9', ptcgId: 'xy9', era: 'XY', nameEs: 'TURBOlímite', nameEn: 'BREAKpoint', total: 122 },
+      { code: 'GEN', tcgdexId: 'g1', ptcgId: 'g1', era: 'XY', nameEs: 'Generaciones', nameEn: 'Generations', total: 83 },
+      { code: 'FCO', tcgdexId: 'xy10', ptcgId: 'xy10', era: 'XY', nameEs: 'Destinos Enfrentados', nameEn: 'Fates Collide', total: 124 },
+      { code: 'STS', tcgdexId: 'xy11', ptcgId: 'xy11', era: 'XY', nameEs: 'Asedio de Vapor', nameEn: 'Steam Siege', total: 114 },
+      { code: 'EVO', tcgdexId: 'xy12', ptcgId: 'xy12', era: 'XY', nameEs: 'Evoluciones', nameEn: 'Evolutions', total: 108 },
+
+      // Serie Blanco y Negro (2011-2013)
+      { code: 'BLW', tcgdexId: 'bw1', ptcgId: 'bw1', era: 'Black & White', nameEs: 'Blanco y Negro', nameEn: 'Black & White', total: 114 },
+      { code: 'EPO', tcgdexId: 'bw2', ptcgId: 'bw2', era: 'Black & White', nameEs: 'Fuerzas Emergentes', nameEn: 'Emerging Powers', total: 98 },
+      { code: 'NVI', tcgdexId: 'bw3', ptcgId: 'bw3', era: 'Black & White', nameEs: 'Nobles Victorias', nameEn: 'Noble Victories', total: 101 },
+      { code: 'NXD', tcgdexId: 'bw4', ptcgId: 'bw4', era: 'Black & White', nameEs: 'Próximos Destinos', nameEn: 'Next Destinies', total: 99 },
+      { code: 'DEX', tcgdexId: 'bw5', ptcgId: 'bw5', era: 'Black & White', nameEs: 'Oscuros Exploradores', nameEn: 'Dark Explorers', total: 108 },
+      { code: 'DRX', tcgdexId: 'bw6', ptcgId: 'bw6', era: 'Black & White', nameEs: 'Dragones Majestuosos', nameEn: 'Dragons Exalted', total: 124 },
+      { code: 'DRV', tcgdexId: 'dv1', ptcgId: 'dv1', era: 'Black & White', nameEs: 'Tesoro de Dragones', nameEn: 'Dragon Vault', total: 20 },
+      { code: 'BCR', tcgdexId: 'bw7', ptcgId: 'bw7', era: 'Black & White', nameEs: 'Fronteras Cruzadas', nameEn: 'Boundaries Crossed', total: 149 },
+      { code: 'PLS', tcgdexId: 'bw8', ptcgId: 'bw8', era: 'Black & White', nameEs: 'Tormenta Plasma', nameEn: 'Plasma Storm', total: 135 },
+      { code: 'PLF', tcgdexId: 'bw9', ptcgId: 'bw9', era: 'Black & White', nameEs: 'Glaciación Plasma', nameEn: 'Plasma Freeze', total: 116 },
+      { code: 'PLB', tcgdexId: 'bw10', ptcgId: 'bw10', era: 'Black & White', nameEs: 'Explosión Plasma', nameEn: 'Plasma Blast', total: 101 },
+      { code: 'LTR', tcgdexId: 'bw11', ptcgId: 'bw11', era: 'Black & White', nameEs: 'Tesoros Legendarios', nameEn: 'Legendary Treasures', total: 113 },
+
+      // HGSS & Platino (2009-2011)
+      { code: 'HS', tcgdexId: 'hgss1', ptcgId: 'hgss1', era: 'HGSS & Platinum', nameEs: 'HeartGold y SoulSilver', nameEn: 'HeartGold & SoulSilver', total: 123 },
+      { code: 'UL', tcgdexId: 'hgss2', ptcgId: 'hgss2', era: 'HGSS & Platinum', nameEs: 'Liberados', nameEn: 'Unleashed', total: 95 },
+      { code: 'UD', tcgdexId: 'hgss3', ptcgId: 'hgss3', era: 'HGSS & Platinum', nameEs: 'Intrépidos', nameEn: 'Undaunted', total: 90 },
+      { code: 'TM', tcgdexId: 'hgss4', ptcgId: 'hgss4', era: 'HGSS & Platinum', nameEs: 'Triunfadores', nameEn: 'Triumphant', total: 102 },
+      { code: 'CL', tcgdexId: 'col1', ptcgId: 'col1', era: 'HGSS & Platinum', nameEs: 'Llamada de las Leyendas', nameEn: 'Call of Legends', total: 95 },
+      { code: 'PL', tcgdexId: 'pl1', ptcgId: 'pl1', era: 'HGSS & Platinum', nameEs: 'Platino', nameEn: 'Platinum', total: 127 },
+      { code: 'RR', tcgdexId: 'pl2', ptcgId: 'pl2', era: 'HGSS & Platinum', nameEs: 'Frente de Batalla', nameEn: 'Rising Rivals', total: 111 },
+      { code: 'SV', tcgdexId: 'pl3', ptcgId: 'pl3', era: 'HGSS & Platinum', nameEs: 'Victorias Supremas', nameEn: 'Supreme Victors', total: 147 },
+      { code: 'AR', tcgdexId: 'pl4', ptcgId: 'pl4', era: 'HGSS & Platinum', nameEs: 'Arceus', nameEn: 'Arceus', total: 99 },
+      { code: 'RM', tcgdexId: 'ru1', ptcgId: 'ru1', era: 'HGSS & Platinum', nameEs: 'Pokémon Rumble', nameEn: 'Pokémon Rumble', total: 16 },
+
+      // Diamante y Perla (2007-2008)
+      { code: 'DP', tcgdexId: 'dp1', ptcgId: 'dp1', era: 'Diamond & Pearl', nameEs: 'Diamante y Perla', nameEn: 'Diamond & Pearl', total: 130 },
+      { code: 'MT', tcgdexId: 'dp2', ptcgId: 'dp2', era: 'Diamond & Pearl', nameEs: 'Tesoros Misteriosos', nameEn: 'Mysterious Treasures', total: 123 },
+      { code: 'SW', tcgdexId: 'dp3', ptcgId: 'dp3', era: 'Diamond & Pearl', nameEs: 'Maravillas Secretas', nameEn: 'Secret Wonders', total: 132 },
+      { code: 'GE', tcgdexId: 'dp4', ptcgId: 'dp4', era: 'Diamond & Pearl', nameEs: 'Grandes Encuentros', nameEn: 'Great Encounters', total: 106 },
+      { code: 'MD', tcgdexId: 'dp5', ptcgId: 'dp5', era: 'Diamond & Pearl', nameEs: 'Amanecer Majestuoso', nameEn: 'Majestic Dawn', total: 100 },
+      { code: 'LA', tcgdexId: 'dp6', ptcgId: 'dp6', era: 'Diamond & Pearl', nameEs: 'Despertar de las Leyendas', nameEn: 'Legends Awakened', total: 146 },
+      { code: 'SF', tcgdexId: 'dp7', ptcgId: 'dp7', era: 'Diamond & Pearl', nameEs: 'Frente Tormentoso', nameEn: 'Stormfront', total: 100 },
+
+      // Serie EX & e-Card (2002-2007)
+      { code: 'RS', tcgdexId: 'ex1', ptcgId: 'ex1', era: 'EX & e-Card', nameEs: 'EX Rubí y Zafiro', nameEn: 'EX Ruby & Sapphire', total: 109 },
+      { code: 'SS', tcgdexId: 'ex2', ptcgId: 'ex2', era: 'EX & e-Card', nameEs: 'EX Tormenta de Arena', nameEn: 'EX Sandstorm', total: 100 },
+      { code: 'DR', tcgdexId: 'ex3', ptcgId: 'ex3', era: 'EX & e-Card', nameEs: 'EX Dragón', nameEn: 'EX Dragon', total: 97 },
+      { code: 'MA', tcgdexId: 'ex4', ptcgId: 'ex4', era: 'EX & e-Card', nameEs: 'EX Equipo Magma vs Equipo Aqua', nameEn: 'EX Team Magma vs Team Aqua', total: 95 },
+      { code: 'HL', tcgdexId: 'ex5', ptcgId: 'ex5', era: 'EX & e-Card', nameEs: 'EX Leyendas Ocultas', nameEn: 'EX Hidden Legends', total: 101 },
+      { code: 'RG', tcgdexId: 'ex6', ptcgId: 'ex6', era: 'EX & e-Card', nameEs: 'EX Rojo Fuego y Verde Hoja', nameEn: 'EX FireRed & LeafGreen', total: 112 },
+      { code: 'TRR', tcgdexId: 'ex7', ptcgId: 'ex7', era: 'EX & e-Card', nameEs: 'EX Team Rocket Returns', nameEn: 'EX Team Rocket Returns', total: 109 },
+      { code: 'DX', tcgdexId: 'ex8', ptcgId: 'ex8', era: 'EX & e-Card', nameEs: 'EX Deoxys', nameEn: 'EX Deoxys', total: 107 },
+      { code: 'EM', tcgdexId: 'ex9', ptcgId: 'ex9', era: 'EX & e-Card', nameEs: 'EX Esmeralda', nameEn: 'EX Emerald', total: 106 },
+      { code: 'UF', tcgdexId: 'ex10', ptcgId: 'ex10', era: 'EX & e-Card', nameEs: 'EX Fuerzas Ocultas', nameEn: 'EX Unseen Forces', total: 115 },
+      { code: 'DS', tcgdexId: 'ex11', ptcgId: 'ex11', era: 'EX & e-Card', nameEs: 'EX Especies Delta', nameEn: 'EX Delta Species', total: 113 },
+      { code: 'LM', tcgdexId: 'ex12', ptcgId: 'ex12', era: 'EX & e-Card', nameEs: 'EX Creadores de Leyendas', nameEn: 'EX Legend Maker', total: 92 },
+      { code: 'HP', tcgdexId: 'ex13', ptcgId: 'ex13', era: 'EX & e-Card', nameEs: 'EX Fantasmas de Holon', nameEn: 'EX Holon Phantoms', total: 110 },
+      { code: 'CG', tcgdexId: 'ex14', ptcgId: 'ex14', era: 'EX & e-Card', nameEs: 'EX Guardianes de Cristal', nameEn: 'EX Crystal Guardians', total: 100 },
+      { code: 'DF', tcgdexId: 'ex15', ptcgId: 'ex15', era: 'EX & e-Card', nameEs: 'EX Fronteras Dragón', nameEn: 'EX Dragon Frontiers', total: 101 },
+      { code: 'PK', tcgdexId: 'ex16', ptcgId: 'ex16', era: 'EX & e-Card', nameEs: 'EX Guardianes del Poder', nameEn: 'EX Power Keepers', total: 108 },
+      { code: 'EX', tcgdexId: 'ecard1', ptcgId: 'ecard1', era: 'EX & e-Card', nameEs: 'Expedition Base Set', nameEn: 'Expedition Base Set', total: 165 },
+      { code: 'AQ', tcgdexId: 'ecard2', ptcgId: 'ecard2', era: 'EX & e-Card', nameEs: 'Aquapolis', nameEn: 'Aquapolis', total: 147 },
+      { code: 'SK', tcgdexId: 'ecard3', ptcgId: 'ecard3', era: 'EX & e-Card', nameEs: 'Skyridge', nameEn: 'Skyridge', total: 144 },
+
+      // Era Clásica / Wizards / Neo (1999-2002)
+      { code: 'BS', tcgdexId: 'base1', ptcgId: 'base1', era: 'Classic & Neo', nameEs: 'Base Set (Edición Básica)', nameEn: 'Base Set', total: 102 },
+      { code: 'JU', tcgdexId: 'base2', ptcgId: 'base2', era: 'Classic & Neo', nameEs: 'Jungla', nameEn: 'Jungle', total: 64 },
+      { code: 'FO', tcgdexId: 'base3', ptcgId: 'base3', era: 'Classic & Neo', nameEs: 'Fósil', nameEn: 'Fossil', total: 62 },
+      { code: 'B2', tcgdexId: 'base4', ptcgId: 'base4', era: 'Classic & Neo', nameEs: 'Base Set 2', nameEn: 'Base Set 2', total: 130 },
+      { code: 'TR', tcgdexId: 'base5', ptcgId: 'base5', era: 'Classic & Neo', nameEs: 'Team Rocket', nameEn: 'Team Rocket', total: 82 },
+      { code: 'G1', tcgdexId: 'gym1', ptcgId: 'gym1', era: 'Classic & Neo', nameEs: 'Gym Heroes', nameEn: 'Gym Heroes', total: 132 },
+      { code: 'G2', tcgdexId: 'gym2', ptcgId: 'gym2', era: 'Classic & Neo', nameEs: 'Gym Challenge', nameEn: 'Gym Challenge', total: 132 },
+      { code: 'N1', tcgdexId: 'neo1', ptcgId: 'neo1', era: 'Classic & Neo', nameEs: 'Neo Genesis', nameEn: 'Neo Genesis', total: 111 },
+      { code: 'N2', tcgdexId: 'neo2', ptcgId: 'neo2', era: 'Classic & Neo', nameEs: 'Neo Discovery', nameEn: 'Neo Discovery', total: 75 },
+      { code: 'SI', tcgdexId: 'si1', ptcgId: 'si1', era: 'Classic & Neo', nameEs: 'Southern Islands', nameEn: 'Southern Islands', total: 18 },
+      { code: 'N3', tcgdexId: 'neo3', ptcgId: 'neo3', era: 'Classic & Neo', nameEs: 'Neo Revelation', nameEn: 'Neo Revelation', total: 64 },
+      { code: 'N4', tcgdexId: 'neo4', ptcgId: 'neo4', era: 'Classic & Neo', nameEs: 'Neo Destiny', nameEn: 'Neo Destiny', total: 105 },
+      { code: 'LC', tcgdexId: 'base6', ptcgId: 'base6', era: 'Classic & Neo', nameEs: 'Legendary Collection', nameEn: 'Legendary Collection', total: 110 }
+    ];
+
+    const SET_BY_CODE = Object.fromEntries(POKEMON_SET_DICTIONARY.map(s => [s.code, s]));
+
+    function findPokemonSetByCode(rawCode) {
+      if (!rawCode) return null;
+      const upper = String(rawCode).trim().toUpperCase();
+      if (SET_BY_CODE[upper]) return SET_BY_CODE[upper];
+
+      // Corrección difusa para confusiones habituales de OCR (5->S, 0->O, 1->I, 4->A, 8->B, 3->E)
+      const normalized = upper
+        .replace(/5/g, 'S')
+        .replace(/0/g, 'O')
+        .replace(/1/g, 'I')
+        .replace(/4/g, 'A')
+        .replace(/8/g, 'B')
+        .replace(/3/g, 'E');
+      if (SET_BY_CODE[normalized]) return SET_BY_CODE[normalized];
+      return null;
     }
 
-    function updateApiEngineUI() {
-      const userKey = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
-      const statusLabel = document.getElementById('engineStatusLabel');
-      const badgeText = document.getElementById('apiBadgeText');
-      const promoBanner = document.getElementById('geminiPromoBanner');
-      if (userKey) {
-        statusLabel.textContent = 'Gemini IA 99% + TCG Collector';
-        badgeText.textContent = 'IA ✓';
-        badgeText.className = 'text-emerald-400';
-        if (promoBanner) promoBanner.classList.add('hidden');
+    function openSetDictModal(assignToScan = false) {
+      setDictAssignToScan = assignToScan;
+      document.getElementById('setDictSearchInput').value = '';
+      document.getElementById('setDictEraFilter').value = 'ALL';
+      renderSetDictList();
+      document.getElementById('setDictModal').classList.remove('hidden');
+    }
+
+    function closeSetDictModal() {
+      document.getElementById('setDictModal').classList.add('hidden');
+    }
+
+    function renderSetDictList() {
+      const q = document.getElementById('setDictSearchInput').value.trim().toLowerCase();
+      const era = document.getElementById('setDictEraFilter').value;
+      const container = document.getElementById('setDictListContainer');
+
+      const filtered = POKEMON_SET_DICTIONARY.filter(s => {
+        const matchEra = era === 'ALL' || s.era === era;
+        const matchQ = !q ||
+          s.code.toLowerCase().includes(q) ||
+          s.nameEs.toLowerCase().includes(q) ||
+          s.nameEn.toLowerCase().includes(q);
+        return matchEra && matchQ;
+      });
+
+      container.innerHTML = filtered.map(s => `
+        <button type="button" onclick="applySetFromDict('${s.code}')" class="w-full text-left bg-surface-850 hover:bg-surface-800 border border-slate-800 hover:border-amber-400/50 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-1 rounded-lg bg-black border border-slate-600 text-xs font-extrabold text-white tracking-wider shrink-0">
+              ${s.code}
+            </span>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-white truncate">${escapeHtml(s.nameEs)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.nameEn)} · ${s.total} cartas</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold text-indigo-300 shrink-0">${escapeHtml(s.era)}</span>
+        </button>
+      `).join('');
+    }
+
+    async function applySetFromDict(code) {
+      const setObj = SET_BY_CODE[code];
+      if (!setObj) return;
+      closeSetDictModal();
+
+      const scanCardEl = document.getElementById('scanResultCard');
+      if (setDictAssignToScan || !scanCardEl.classList.contains('hidden')) {
+        currentDetectedSetCode = setObj.code;
+        document.getElementById('editSetCode').value = setObj.code;
+        document.getElementById('editSet').value = setObj.nameEs;
+        document.getElementById('resSetCodeBadge').textContent = `SET: ${setObj.code}`;
+        document.getElementById('editSetCodeHint').textContent = `Sigla: ${setObj.code}`;
+
+        const numVal = document.getElementById('editNumber').value.trim();
+        const localNum = numVal.split('/')[0].replace(/\D/g, '');
+        if (localNum) {
+          document.getElementById('quickLookupInput').value = `${setObj.code} ${localNum}/${setObj.total}`;
+          await manualCatalogLookup();
+        } else {
+          showToast(`Colección asignada: ${setObj.nameEs} (${setObj.code})`, 'success');
+        }
       } else {
-        statusLabel.textContent = 'OCR ROI + Catálogo TCG Collector';
-        badgeText.textContent = 'IA Key';
-        badgeText.className = 'text-cyan-300';
-        if (promoBanner) promoBanner.classList.remove('hidden');
+        document.getElementById('quickLookupInput').value = `${setObj.code} `;
+        showToast(`Sigla ${setObj.code} (${setObj.nameEs}) lista`, 'info');
+      }
+    }
+
+    function onManualSetCodeChange() {
+      const raw = document.getElementById('editSetCode').value.trim().toUpperCase();
+      currentDetectedSetCode = raw;
+      document.getElementById('resSetCodeBadge').textContent = raw ? `SET: ${raw}` : 'SET: ---';
+      document.getElementById('editSetCodeHint').textContent = raw ? `Sigla: ${raw}` : 'Sigla: ---';
+      const setObj = findPokemonSetByCode(raw);
+      if (setObj) {
+        document.getElementById('editSet').value = setObj.nameEs;
       }
     }
 
@@ -834,144 +1108,70 @@
     // CÁMARA EN VIVO SIN ZOOM DIGITAL (VISTA NATIVA 1X COMPLETA)
     // =========================================================================
     async function startCamera() {
+      // 2. Motor cliente mejorado: OCR en Esquina Inferior Izquierda (SSP ES 208/191) + Diccionario Completo Sets
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Tu navegador no soporta cámara directa. Usa "Subir / Foto".', 'error');
-          return;
-        }
-
-        const constraints = {
-          video: {
-            facingMode: { ideal: 'environment' },
-            zoom: { ideal: 1 }
-          },
-          audio: false
-        };
-
-        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-
-        const [videoTrack] = mediaStream.getVideoTracks();
-        const torchBtn = document.getElementById('torchBtn');
-        torchEnabled = false;
-        if (torchBtn) {
-          torchBtn.classList.add('hidden');
-          torchBtn.classList.remove('text-amber-300', 'border-amber-400');
-        }
-
-        if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
-          const capabilities = videoTrack.getCapabilities();
-          if (capabilities && 'zoom' in capabilities) {
-            const minZoom = Math.max(1, capabilities.zoom.min || 1);
-            try {
-              await videoTrack.applyConstraints({ advanced: [{ zoom: minZoom }] });
-            } catch (_) {}
-          }
-          if (capabilities && capabilities.torch && torchBtn) {
-            torchBtn.classList.remove('hidden');
-          }
-        }
-
-        const video = document.getElementById('cameraVideo');
-        video.srcObject = mediaStream;
-        await video.play();
-
-        document.getElementById('cameraPlaceholder').classList.add('hidden');
-        document.getElementById('capturedPreview').classList.add('hidden');
-        video.classList.remove('hidden');
-        document.getElementById('cardGuideOverlay').classList.remove('hidden');
-        document.getElementById('captureBtn').classList.remove('hidden');
-        document.getElementById('retakeBtn').classList.add('hidden');
-      } catch (err) {
-        showToast('No se pudo abrir la cámara. Revisa permisos o usa "Subir / Foto".', 'error');
-      }
-    }
-
-    async function toggleTorch() {
-      if (!mediaStream) return;
-      const [videoTrack] = mediaStream.getVideoTracks();
-      if (!videoTrack) return;
-      try {
-        torchEnabled = !torchEnabled;
-        await videoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
-        const torchBtn = document.getElementById('torchBtn');
-        if (torchBtn) {
-          torchBtn.classList.toggle('text-amber-300', torchEnabled);
-          torchBtn.classList.toggle('border-amber-400', torchEnabled);
-        }
-      } catch (_) {
-        showToast('Tu dispositivo no permite activar la linterna en este modo.', 'info');
-      }
-    }
-
-    function stopCamera() {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(track => track.stop());
-        mediaStream = null;
-      }
-      torchEnabled = false;
-      const torchBtn = document.getElementById('torchBtn');
-      if (torchBtn) torchBtn.classList.add('hidden');
-    }
-      // 2. Motor cliente mejorado: OCR por Zonas ROI (Título + Pie) + Multi-API TCG Collector
-      try {
-        titleEl.textContent = 'Escaneando zonas de título y código...';
-        subEl.textContent = 'Aplicando contraste adaptativo en cabecera y pie de carta.';
+        titleEl.textContent = 'Leyendo esquina inferior izquierda...';
+        subEl.textContent = 'Detectando sigla de colección (ej. SSP), idioma (ES/EN) y número.';
         const ocrInfo = await extractCardInfoWithROI(sourceCanvas);
 
-        titleEl.textContent = 'Buscando en catálogos de TCG Collector...';
-        subEl.textContent = ocrInfo.searchQuery
-          ? `Consultando "${ocrInfo.searchQuery}" en bases oficiales...`
-          : 'Buscando coincidencias oficiales...';
+        titleEl.textContent = 'Buscando en catálogos oficiales...';
+        subEl.textContent = ocrInfo.setCode
+          ? `Set ${ocrInfo.setCode} (${ocrInfo.langCode}) · Nº ${ocrInfo.cardNumber || '...'}...`
+          : (ocrInfo.searchQuery ? `Consultando "${ocrInfo.searchQuery}"...` : 'Buscando coincidencias...');
 
         const catalogResult = await searchMultiTcgCatalog(ocrInfo, selectedGame, selectedCondition);
         populateScanResult(catalogResult.primary, selectedCondition, catalogResult.candidates);
 
         if (catalogResult.primary.matchedFromApi) {
-          showToast(`¡Encontrada! ${catalogResult.primary.cardName} (${catalogResult.primary.languageCode})`, 'success');
-        } else if (ocrInfo.cardName || ocrInfo.cardNumber) {
-          showToast('Texto leído por OCR; selecciona o ajusta en el buscador superior.', 'info');
+          const codeTag = catalogResult.primary.setCode ? `[${catalogResult.primary.setCode} ${catalogResult.primary.languageCode}] ` : '';
+          showToast(`¡Encontrada! ${codeTag}${catalogResult.primary.cardName}`, 'success');
+        } else if (ocrInfo.setCode || ocrInfo.cardNumber || ocrInfo.cardName) {
+          showToast(`Detectado: ${[ocrInfo.setCode, ocrInfo.langCode, ocrInfo.cardNumber].filter(Boolean).join(' ')}`, 'info');
         } else {
-          showToast('Mucho reflejo en la funda: escribe nombre o nº arriba y toca Buscar.', 'info');
+          showToast('No se leyó el código inferior: encuadra [SSP ES 208/191] en el recuadro amarillo.', 'info');
         }
       } catch (err) {
         populateScanResult({
           cardName: "",
           tcgGame: selectedGame === "Auto-detectar" ? "Pokémon TCG" : selectedGame,
+          setCode: "",
           setName: "Sin colección",
           cardNumber: "",
           rarity: "Desconocida",
           language: "Español",
           languageCode: "ES",
           variant: "Normal",
-          visualConditionNotes: "Escribe el nombre o número (ej. Dugtrio de Alola 208/191) en el buscador superior para ver las miniaturas oficiales.",
+          visualConditionNotes: "Escribe la sigla y número (ej. SSP 208/191) en el buscador superior para ver las miniaturas oficiales.",
           estimatedPriceEur: 0.00,
           recentSalesMinEur: 0.00,
           recentSalesMaxEur: 0.00,
           priceTrend: "Estable",
           matchedFromApi: false
         }, selectedCondition, []);
-        showToast('Usa el buscador visual de la ficha para seleccionar la carta.', 'info');
+        showToast('Usa el buscador superior (ej. SSP 208/191) para seleccionar la carta.', 'info');
       } finally {
         analyzingOverlay.classList.add('hidden');
       }
     }
 
     async function callGeminiVision(key, base64Image, mimeType, selectedGame, selectedCondition) {
-      const prompt = `Eres un tasador experto de TCG Collector. Analiza esta carta coleccionable (puede estar dentro de funda o toploader con reflejos, o ser Illustration Rare / Alt Art / japonesa).
+      const prompt = `Eres un tasador experto de TCG Collector. Analiza esta carta coleccionable (puede estar dentro de funda o toploader con reflejos).
+Presta especial atención a la ESQUINA INFERIOR IZQUIERDA donde aparece la sigla de expansión e idioma (ej. "SSP ES 208/191", "PRE ES", "SVI EN", "MEG ES").
 Juego sugerido: "${selectedGame}". Estado: "${selectedCondition}".
 Devuelve JSON estricto:
 1. cardName: nombre exacto impreso de la carta.
 2. tcgGame: uno de ["Pokémon TCG", "One Piece Card Game", "Magic: The Gathering", "Yu-Gi-Oh!", "Disney Lorcana", "Dragon Ball Super", "Digimon Card Game"].
-3. setName: nombre oficial de la expansión/set (ej. "Surging Sparks", "Chispas Fulgurantes", "151", "Awakening of the New Era", etc.).
-4. cardNumber: número o código impreso abajo (ej. "208/191", "OP05-119", "204/204").
-5. rarity: rareza exacta (ej. "Illustration Rare", "Special Illustration Rare", "Super Rare", "Mythic Rare", etc.).
-6. variant: variante ("Normal", "Holo", "Reverse Holo", "Full Art / Alt Art", "First Edition").
-7. language: idioma impreso en español ("Español", "Inglés", "Japonés", "Francés", "Alemán", "Italiano", "Coreano", "Portugués").
-8. languageCode: código ISO ("ES", "EN", "JP", "FR", "DE", "IT", "KR", "PT").
-9. visualConditionNotes: notas breves sobre centrado, bordes e identificación.
-10. estimatedPriceEur: precio estimado en euros (€) para estado ${selectedCondition}.
-11. recentSalesMinEur y recentSalesMaxEur: rango de últimas ventas en euros (€).
-12. priceTrend: "Al alza", "Estable" o "A la baja".`;
+3. setCode: abreviatura de 2 a 4 letras impresa abajo a la izquierda (ej. "SSP", "PRE", "SVI", "MEG", "BS", "OP05").
+4. setName: nombre oficial de la expansión/set (ej. "Chispas Chispeantes", "Evoluciones Prismáticas", "151").
+5. cardNumber: número o código impreso abajo (ej. "208/191", "OP05-119").
+6. rarity: rareza exacta (ej. "Illustration Rare", "Special Illustration Rare", "Super Rare", "Mythic Rare").
+7. variant: variante ("Normal", "Holo", "Reverse Holo", "Full Art / Alt Art", "First Edition").
+8. language: idioma impreso en español ("Español", "Inglés", "Japonés", "Francés", "Alemán", "Italiano", "Coreano", "Portugués").
+9. languageCode: código ISO ("ES", "EN", "JP", "FR", "DE", "IT", "KR", "PT").
+10. visualConditionNotes: notas breves sobre centrado, bordes e identificación.
+11. estimatedPriceEur: precio estimado en euros (€) para estado ${selectedCondition}.
+12. recentSalesMinEur y recentSalesMaxEur: rango de últimas ventas en euros (€).
+13. priceTrend: "Al alza", "Estable" o "A la baja".`;
 
       const payload = {
         contents: [{
@@ -988,6 +1188,7 @@ Devuelve JSON estricto:
             properties: {
               cardName: { type: "STRING" },
               tcgGame: { type: "STRING" },
+              setCode: { type: "STRING" },
               setName: { type: "STRING" },
               cardNumber: { type: "STRING" },
               rarity: { type: "STRING" },
@@ -1000,7 +1201,7 @@ Devuelve JSON estricto:
               recentSalesMaxEur: { type: "NUMBER" },
               priceTrend: { type: "STRING" }
             },
-            required: ["cardName", "tcgGame", "setName", "cardNumber", "rarity", "variant", "language", "languageCode", "visualConditionNotes", "estimatedPriceEur", "recentSalesMinEur", "recentSalesMaxEur", "priceTrend"]
+            required: ["cardName", "tcgGame", "setCode", "setName", "cardNumber", "rarity", "variant", "language", "languageCode", "visualConditionNotes", "estimatedPriceEur", "recentSalesMinEur", "recentSalesMaxEur", "priceTrend"]
           }
         }
       };
@@ -1018,28 +1219,31 @@ Devuelve JSON estricto:
       return JSON.parse(rawText);
     }
 
-    // Recorte inteligente de Zonas de Interés (ROI): Franja superior (Título) y Franja inferior (Código/Set)
-    function createPreprocessedRoiCanvas(sourceCanvas, yStartRatio, yEndRatio, scale = 1.6) {
+    // Recorte de alta precisión con ampliación 3x y modo normal + invertido (para leer caja negra [SSP] y caja blanca [ES])
+    function createPreprocessedRoiCanvas(sourceCanvas, xStartRatio, xEndRatio, yStartRatio, yEndRatio, scale = 2.6, invert = false) {
       const sw = sourceCanvas.width;
       const sh = sourceCanvas.height;
+      const sx = Math.floor(sw * xStartRatio);
       const sy = Math.floor(sh * yStartRatio);
-      const cropH = Math.max(40, Math.floor(sh * (yEndRatio - yStartRatio)));
+      const cropW = Math.max(40, Math.floor(sw * (xEndRatio - xStartRatio)));
+      const cropH = Math.max(30, Math.floor(sh * (yEndRatio - yStartRatio)));
 
-      const outW = Math.round(sw * scale);
+      const outW = Math.round(cropW * scale);
       const outH = Math.round(cropH * scale);
       const c = document.createElement('canvas');
       c.width = outW;
       c.height = outH;
       const ctx = c.getContext('2d');
-      ctx.drawImage(sourceCanvas, 0, sy, sw, cropH, 0, 0, outW, outH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(sourceCanvas, sx, sy, cropW, cropH, 0, 0, outW, outH);
 
-      // Mejora de contraste y nitidez por píxel para atravesar brillos de funda
       const imgData = ctx.getImageData(0, 0, outW, outH);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
-        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        // Estiramiento de contraste fuerte
-        let adj = (lum - 128) * 1.65 + 128;
+        let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (invert) lum = 255 - lum;
+        // Contraste agresivo para separar letras blancas en caja negra y números en fondo oscuro
+        let adj = (lum - 120) * 1.95 + 128;
         adj = adj < 0 ? 0 : adj > 255 ? 255 : adj;
         d[i] = d[i + 1] = d[i + 2] = adj;
       }
@@ -1047,57 +1251,127 @@ Devuelve JSON estricto:
       return c;
     }
 
-    async function extractCardInfoWithROI(sourceCanvas) {
-      if (typeof Tesseract === 'undefined') {
-        return { cardName: '', cardNumber: '', langCode: 'ES', langName: 'Español', detectedGameHint: '', rawText: '', searchQuery: '' };
-      }
+    // Parser especializado en la esquina inferior izquierda de Pokémon: "[H] [SSP ES] 208/191"
+    function parseBottomLeftCode(rawFooterText) {
+      const cleaned = String(rawFooterText || '')
+        .toUpperCase()
+        .replace(/[|Il](?=\d{2,3})/g, '/')
+        .replace(/[^\w\/\-\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-      // 1. ROI Cabecera (donde está el nombre de la carta, del 2% al 24% superior)
-      const headerCanvas = createPreprocessedRoiCanvas(sourceCanvas, 0.02, 0.24, 1.5);
-      // 2. ROI Pie (donde está el número XXX/YYY o OPXX-XXX, del 76% al 98% inferior)
-      const footerCanvas = createPreprocessedRoiCanvas(sourceCanvas, 0.76, 0.98, 1.7);
-
-      const [headerRes, footerRes] = await Promise.all([
-        Tesseract.recognize(headerCanvas, 'spa+eng', { logger: () => {} }),
-        Tesseract.recognize(footerCanvas, 'eng+spa', { logger: () => {} })
-      ]);
-
-      const headerText = headerRes?.data?.text || '';
-      const footerText = footerRes?.data?.text || '';
-      const combinedText = `${headerText}\n${footerText}`;
-
-      // Detectar juego por formato de código impreso
-      let detectedGameHint = '';
+      let setCode = '';
+      let langCode = '';
       let cardNumber = '';
 
-      // One Piece Card Game: OP01-016, ST01-001, EB01-001, PRB01-001
-      const opMatch = combinedText.match(/\b((?:OP|ST|EB|PRB)\d{2}\s*-\s*\d{3})\b/i);
-      // Digimon: BT1-085, EX2-007, ST1-01
-      const digiMatch = combinedText.match(/\b((?:BT|EX|ST|RB)\d{1,2}\s*-\s*\d{2,3})\b/i);
-      // Pokémon / Lorcana / MTG: 208/191, 025/165, TG01/TG30, SV01/198
-      const slashMatch = footerText.match(/\b([A-Z]{0,3}\d{1,3})\s*[\/|Il]\s*([A-Z]{0,3}\d{2,3})\b/i)
-        || combinedText.match(/\b([A-Z]{0,3}\d{1,3})\s*\/\s*([A-Z]{0,3}\d{2,3})\b/i);
-
-      if (opMatch) {
-        cardNumber = opMatch[1].replace(/\s+/g, '').toUpperCase();
-        detectedGameHint = 'One Piece Card Game';
-      } else if (digiMatch) {
-        cardNumber = digiMatch[1].replace(/\s+/g, '').toUpperCase();
-        detectedGameHint = 'Digimon Card Game';
-      } else if (slashMatch) {
-        cardNumber = `${slashMatch[1]}/${slashMatch[2]}`.toUpperCase();
+      // 1. Extraer número XXX/YYY (ej: 208/191, 025/165, TG01/TG30, SV001/SV122)
+      const numMatch = cleaned.match(/\b([A-Z]{0,3}\d{1,3})\s*\/\s*([A-Z]{0,3}\d{2,3})\b/);
+      if (numMatch) {
+        cardNumber = `${numMatch[1]}/${numMatch[2]}`;
       }
 
-      const detectedLang = detectLanguageFromText(combinedText);
+      // 2. Buscar patrón pegado o separado tipo "SSPES", "SSP ES", "SVI ES", "PAL EN", "MEG ES", "BS ES"
+      const tokens = cleaned.split(/\s+/);
+      const validLangs = ['ES', 'EN', 'FR', 'DE', 'IT', 'PT', 'JP', 'KO'];
 
-      // Limpiar nombre de carta en cabecera eliminando PS / HP / Fase / Stage / números sueltos
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+
+        // Caso A: Token pegado de 4-5 caracteres como "SSPES", "SVIEN", "PREES", "BSES"
+        const attachedMatch = tok.match(/^([A-Z0-9]{2,4})(ES|EN|FR|DE|IT|PT|JP|KO)$/);
+        if (attachedMatch) {
+          const foundSet = findPokemonSetByCode(attachedMatch[1]);
+          if (foundSet) {
+            setCode = foundSet.code;
+            langCode = attachedMatch[2];
+            break;
+          }
+        }
+
+        // Caso B: Token coincide con abreviatura del diccionario (ej: "SSP" seguido de "ES")
+        const directSet = findPokemonSetByCode(tok);
+        if (directSet) {
+          setCode = directSet.code;
+          const nextTok = tokens[i + 1] || '';
+          if (validLangs.includes(nextTok)) {
+            langCode = nextTok;
+          }
+          break;
+        }
+      }
+
+      // Si no se detectó idioma junto al set, buscar token aislado de idioma en el pie
+      if (!langCode) {
+        const foundLangTok = tokens.find(t => validLangs.includes(t));
+        if (foundLangTok) langCode = foundLangTok;
+      }
+
+      // Si tenemos número XXX/191 pero el recuadro negro [SSP] no se leyó por sombra, inferir set por total oficial único si es un set moderno reciente
+      if (!setCode && cardNumber.includes('/')) {
+        const totalNum = parseInt(cardNumber.split('/')[1], 10);
+        const matchingTotals = POKEMON_SET_DICTIONARY.filter(s => s.total === totalNum && ['Mega Evolution', 'Scarlet & Violet'].includes(s.era));
+        if (matchingTotals.length === 1) {
+          setCode = matchingTotals[0].code;
+        }
+      }
+
+      return { setCode, langCode, cardNumber, cleanedFooter: cleaned };
+    }
+
+    async function extractCardInfoWithROI(sourceCanvas) {
+      if (typeof Tesseract === 'undefined') {
+        return { cardName: '', cardNumber: '', setCode: '', langCode: 'ES', langName: 'Español', detectedGameHint: '', rawText: '', searchQuery: '' };
+      }
+
+      // 1. ROI Esquina Inferior Izquierda (donde está [H] [SSP ES] 208/191): pasada normal + pasada invertida para caja negra
+      const bottomLeftNormal = createPreprocessedRoiCanvas(sourceCanvas, 0.02, 0.62, 0.72, 0.97, 2.8, false);
+      const bottomLeftInverted = createPreprocessedRoiCanvas(sourceCanvas, 0.02, 0.62, 0.72, 0.97, 2.8, true);
+
+      // 2. ROI Cabecera (título superior del 3% al 22%)
+      const headerCanvas = createPreprocessedRoiCanvas(sourceCanvas, 0.05, 0.85, 0.03, 0.22, 1.8, false);
+
+      const [blNormRes, blInvRes, headerRes] = await Promise.all([
+        Tesseract.recognize(bottomLeftNormal, 'eng', { logger: () => {} }),
+        Tesseract.recognize(bottomLeftInverted, 'eng', { logger: () => {} }),
+        Tesseract.recognize(headerCanvas, 'spa+eng', { logger: () => {} })
+      ]);
+
+      const blCombined = `${blNormRes?.data?.text || ''}\n${blInvRes?.data?.text || ''}`;
+      const headerText = headerRes?.data?.text || '';
+      const combinedText = `${headerText}\n${blCombined}`;
+
+      // Analizar esquina inferior izquierda (Set Code + Idioma + Número)
+      const parsedBL = parseBottomLeftCode(blCombined);
+
+      let detectedGameHint = '';
+      let cardNumber = parsedBL.cardNumber;
+      const setCode = parsedBL.setCode;
+
+      // Detectar One Piece / Digimon si no es código Pokémon
+      const opMatch = blCombined.match(/\b((?:OP|ST|EB|PRB)\d{2}\s*-\s*\d{3})\b/i);
+      const digiMatch = blCombined.match(/\b((?:BT|EX|ST|RB)\d{1,2}\s*-\s*\d{2,3})\b/i);
+      if (!setCode && opMatch) {
+        cardNumber = opMatch[1].replace(/\s+/g, '').toUpperCase();
+        detectedGameHint = 'One Piece Card Game';
+      } else if (!setCode && digiMatch) {
+        cardNumber = digiMatch[1].replace(/\s+/g, '').toUpperCase();
+        detectedGameHint = 'Digimon Card Game';
+      } else if (setCode) {
+        detectedGameHint = 'Pokémon TCG';
+      }
+
+      const detectedLang = parsedBL.langCode
+        ? normalizeLanguageInfo('', parsedBL.langCode)
+        : detectLanguageFromText(combinedText);
+
+      // Limpiar nombre de carta en cabecera
       const headerLines = headerText
         .split('\n')
         .map(l => l.trim())
         .filter(l => l.length >= 2);
 
       let cardName = '';
-      const noiseRegex = /^(fase\s*\d|stage\s*\d|b[aá]sico|basic|evoluci[oó]n|evolves|ps\s*\d+|hp\s*\d+|\d+\s*ps|\d+\s*hp|entrenador|trainer|partidario|supporter|objeto|item|energ[ií]a|energy|leader|character|event|stage|instant|sorcery|creature|artifact|enchantment)$/i;
+      const noiseRegex = /^(fase\s*\d|stage\s*\d|b[aá]sico|basic|evoluci[oó]n|evolves|ps\s*\d+|hp\s*\d+|\d+\s*ps|\d+\s*hp|entrenador|trainer|partidario|supporter|objeto|item|energ[ií]a|energy)$/i;
       for (const line of headerLines) {
         let cleaned = line
           .replace(/\b(FASE\s*\d|STAGE\s*\d|B[AÁ]SICO|BASIC|PS\s*\d+|HP\s*\d+|\d+\s*PS|\d+\s*HP|NV\.\s*\d+|LV\.\s*\d+)\b/gi, '')
@@ -1105,7 +1379,6 @@ Devuelve JSON estricto:
           .replace(/\s+/g, ' ')
           .trim();
 
-        // Filtrar palabras cortas basura generadas por brillos
         const words = cleaned.split(' ').filter(w => w.length >= 2);
         cleaned = words.join(' ');
 
@@ -1115,10 +1388,11 @@ Devuelve JSON estricto:
         }
       }
 
-      const searchQuery = [cardName, cardNumber].filter(Boolean).join(' ').trim();
+      const searchQuery = [setCode, cardNumber, !setCode ? cardName : ''].filter(Boolean).join(' ').trim();
       return {
         cardName,
         cardNumber,
+        setCode,
         langCode: detectedLang.code,
         langName: detectedLang.name,
         detectedGameHint,
@@ -1126,59 +1400,76 @@ Devuelve JSON estricto:
         searchQuery
       };
     }
-
-    function detectLanguageFromText(text) {
-      const t = String(text || '').toLowerCase();
-      if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(t)) return { name: 'Japonés', code: 'JP' };
-      if (/[\uac00-\ud7af]/.test(t)) return { name: 'Coreano', code: 'KR' };
-
-      const scores = {
-        ES: (t.match(/\b(de|del|alola|galar|paldea|hisui|básico|fase|evoluciona|debilidad|resistencia|retirada|ataque|daño|turno|mano|carta|mazo|ilus|criatura|conjuro|instantáneo)\b/g) || []).length,
-        EN: (t.match(/\b(basic|stage|evolves|from|weakness|resistance|retreat|attack|damage|turn|hand|card|deck|illus|creature|sorcery|instant|counter|blocker|rush)\b/g) || []).length,
-        FR: (t.match(/\b(base|niveau|évolution|faiblesse|résistance|retraite|dégâts|tour|main|carte)\b/g) || []).length,
-        DE: (t.match(/\b(basis|phase|entwickelt|schwäche|resistenz|rückzug|schaden|zug|hand|karte)\b/g) || []).length,
-        IT: (t.match(/\b(base|fase|evolve|debolezza|resistenza|ritirata|danni|turno|mano|carta)\b/g) || []).length,
-        PT: (t.match(/\b(básico|estágio|evolui|fraqueza|resistência|recuo|dano|turno|mão|baralho)\b/g) || []).length
-      };
-
-      let bestCode = 'ES';
-      let bestScore = -1;
-      for (const [code, score] of Object.entries(scores)) {
-        if (score > bestScore) {
-          bestScore = score;
-          bestCode = code;
-        }
-      }
-      return normalizeLanguageInfo('', bestScore > 0 ? bestCode : 'ES');
-    }
-
-    // Búsqueda multi-catálogo (TCGdex ES/EN, Pokémon TCG API, Scryfall MTG, YGOPRODeck, Lorcast) con candidatos visuales
+    // Búsqueda multi-catálogo (prioriza Set Code + Número en TCGdex ES/EN y Pokémon TCG API)
     async function searchMultiTcgCatalog(ocrInfo, selectedGame, selectedCondition) {
-      const effectiveGame = selectedGame === 'Auto-detectar'
-        ? (ocrInfo.detectedGameHint || 'Pokémon TCG')
-        : selectedGame;
+      const effectiveGame = ocrInfo.detectedGameHint
+        ? ocrInfo.detectedGameHint
+        : (selectedGame === 'Auto-detectar' ? 'Pokémon TCG' : selectedGame);
 
       const cleanName = (ocrInfo.cardName || '').trim();
       const rawNumber = (ocrInfo.cardNumber || '').trim();
+      const setCode = (ocrInfo.setCode || '').trim().toUpperCase();
+      const setObj = findPokemonSetByCode(setCode);
+
       const numPart = rawNumber.split('/')[0].replace(/^0+/, '') || rawNumber.split('/')[0];
-      const totalPart = rawNumber.split('/')[1] || '';
+      const totalPart = rawNumber.split('/')[1] || (setObj ? String(setObj.total) : '');
       const mult = getConditionMultiplier(selectedCondition);
 
       const candidates = [];
 
-      // 1. POKÉMON TCG (TCGdex ES/EN + Pokémon TCG API con precios reales Cardmarket)
+      // 1. POKÉMON TCG — BÚSQUEDA EXACTA POR SET CODE + NÚMERO (ej. SSP + 208 -> sv08/208)
       if (effectiveGame === 'Pokémon TCG') {
         const langOrder = (ocrInfo.langCode || 'ES').toLowerCase() === 'en' ? ['en', 'es'] : ['es', 'en'];
 
-        // Buscar por nombre en TCGdex
-        if (cleanName.length >= 3) {
+        // 1A. Si conocemos la abreviatura del set (ej. SSP -> sv08) y el número (ej. 208), consulta directa exacta
+        if (setObj && numPart) {
+          for (const apiLang of langOrder) {
+            try {
+              const padded3 = numPart.padStart(3, '0');
+              const idsToTry = Array.from(new Set([numPart, padded3]));
+              for (const localCandidate of idsToTry) {
+                const directUrl = `https://api.tcgdex.net/v2/${apiLang}/sets/${encodeURIComponent(setObj.tcgdexId)}/${encodeURIComponent(localCandidate)}`;
+                const dRes = await fetch(directUrl);
+                if (dRes.ok) {
+                  const detail = await dRes.json();
+                  if (detail && detail.name) {
+                    const fNum = `${detail.localId}/${setObj.total}`;
+                    const imgUrl = detail.image ? `${detail.image}/low.webp` : '';
+                    candidates.push({
+                      cardName: detail.name,
+                      tcgGame: 'Pokémon TCG',
+                      setCode: setObj.code,
+                      setName: apiLang === 'es' ? setObj.nameEs : (detail.set?.name || setObj.nameEn),
+                      cardNumber: fNum,
+                      rarity: detail.rarity || 'Rare',
+                      variant: (detail.rarity || '').toLowerCase().includes('illustration') ? 'Full Art / Alt Art' : 'Normal',
+                      language: apiLang === 'es' ? 'Español' : 'Inglés',
+                      languageCode: apiLang.toUpperCase(),
+                      imageUrl: imgUrl,
+                      estimatedPriceEur: 0,
+                      recentSalesMinEur: 0,
+                      recentSalesMaxEur: 0,
+                      priceTrend: 'Estable',
+                      visualConditionNotes: `Código [${setObj.code} ${apiLang.toUpperCase()}] · ${detail.name} (${fNum}) · ${setObj.nameEs}.`,
+                      matchedFromApi: true
+                    });
+                    break;
+                  }
+                }
+              }
+              if (candidates.length > 0) break;
+            } catch (_) {}
+          }
+        }
+
+        // 1B. Buscar también por nombre en TCGdex si aún no hay candidatos (o para ampliar opciones)
+        if (candidates.length === 0 && cleanName.length >= 3) {
           for (const apiLang of langOrder) {
             try {
               const res = await fetch(`https://api.tcgdex.net/v2/${apiLang}/cards?name=${encodeURIComponent(cleanName)}`);
               if (res.ok) {
                 const list = await res.json();
                 if (Array.isArray(list) && list.length > 0) {
-                  // Priorizar si coincide localId
                   const sorted = [...list].sort((a, b) => {
                     const aMatch = numPart && String(a.localId || '').replace(/^0+/, '') === numPart ? -1 : 0;
                     const bMatch = numPart && String(b.localId || '').replace(/^0+/, '') === numPart ? -1 : 0;
@@ -1189,14 +1480,16 @@ Devuelve JSON estricto:
                       const dRes = await fetch(`https://api.tcgdex.net/v2/${apiLang}/cards/${encodeURIComponent(item.id)}`);
                       if (dRes.ok) {
                         const detail = await dRes.json();
-                        const setTotal = detail.set?.cardCount?.official || detail.set?.cardCount?.total || '';
+                        const matchedSetObj = POKEMON_SET_DICTIONARY.find(s => s.tcgdexId === detail.set?.id) || setObj;
+                        const setTotal = detail.set?.cardCount?.official || matchedSetObj?.total || '';
                         const fNum = setTotal ? `${detail.localId}/${setTotal}` : (detail.localId || '-');
                         const imgUrl = detail.image ? `${detail.image}/low.webp` : '';
                         if (!candidates.some(c => c.cardNumber === fNum && c.setName === (detail.set?.name || ''))) {
                           candidates.push({
                             cardName: detail.name || cleanName,
                             tcgGame: 'Pokémon TCG',
-                            setName: detail.set?.name || 'Pokémon TCG',
+                            setCode: matchedSetObj?.code || setCode || '',
+                            setName: matchedSetObj ? (apiLang === 'es' ? matchedSetObj.nameEs : matchedSetObj.nameEn) : (detail.set?.name || 'Pokémon TCG'),
                             cardNumber: fNum,
                             rarity: detail.rarity || 'Rare',
                             variant: (detail.rarity || '').toLowerCase().includes('illustration') ? 'Full Art / Alt Art' : 'Normal',
@@ -1207,7 +1500,7 @@ Devuelve JSON estricto:
                             recentSalesMinEur: 0,
                             recentSalesMaxEur: 0,
                             priceTrend: 'Estable',
-                            visualConditionNotes: `Catálogo TCGdex (${apiLang.toUpperCase()}): ${detail.name} · ${detail.set?.name || ''} (${fNum}).`,
+                            visualConditionNotes: `Catálogo TCGdex (${apiLang.toUpperCase()}): ${detail.name} · ${fNum}.`,
                             matchedFromApi: true
                           });
                         }
@@ -1221,11 +1514,15 @@ Devuelve JSON estricto:
           }
         }
 
-        // Buscar también por número exacto en Pokémon TCG API (trae precios oficiales de Cardmarket)
-        if (numPart) {
+        // 1C. Consultar precios reales de Cardmarket en Pokémon TCG API usando set.id + number
+        if (numPart && (setObj || totalPart)) {
           try {
             const qParts = [`number:${numPart}`];
-            if (totalPart) qParts.push(`set.printedTotal:${parseInt(totalPart, 10) || totalPart}`);
+            if (setObj?.ptcgId) {
+              qParts.push(`set.id:${setObj.ptcgId}`);
+            } else if (totalPart) {
+              qParts.push(`set.printedTotal:${parseInt(totalPart, 10) || totalPart}`);
+            }
             const pkmnRes = await fetch(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(qParts.join(' '))}&pageSize=8`);
             if (pkmnRes.ok) {
               const pkmnJson = await pkmnRes.json();
@@ -1235,9 +1532,9 @@ Devuelve JSON estricto:
                 const rawPrice = cm.averageSellPrice || cm.trendPrice || cm.lowPrice || 0;
                 const estPrice = +(rawPrice * mult).toFixed(2);
                 const fNum = `${item.number}/${item.set?.printedTotal || ''}`.replace(/\/$/, '');
+                const matchedSetObj = POKEMON_SET_DICTIONARY.find(s => s.ptcgId === item.set?.id) || setObj;
 
-                // Si ya tenemos candidato en español con el mismo número, actualizarle su precio real
-                const existing = candidates.find(c => c.cardNumber === fNum);
+                const existing = candidates.find(c => c.cardNumber.split('/')[0].replace(/^0+/, '') === String(item.number).replace(/^0+/, ''));
                 if (existing) {
                   if (estPrice > 0) {
                     existing.estimatedPriceEur = estPrice;
@@ -1249,18 +1546,19 @@ Devuelve JSON estricto:
                   candidates.push({
                     cardName: item.name,
                     tcgGame: 'Pokémon TCG',
-                    setName: item.set?.name || 'Pokémon TCG',
+                    setCode: matchedSetObj?.code || setCode || '',
+                    setName: matchedSetObj ? (ocrInfo.langCode === 'ES' ? matchedSetObj.nameEs : matchedSetObj.nameEn) : (item.set?.name || 'Pokémon TCG'),
                     cardNumber: fNum,
                     rarity: item.rarity || 'Rare',
                     variant: (item.rarity || '').toLowerCase().includes('illustration') ? 'Full Art / Alt Art' : 'Normal',
-                    language: ocrInfo.langName || 'Inglés',
-                    languageCode: ocrInfo.langCode || 'EN',
+                    language: ocrInfo.langName || 'Español',
+                    languageCode: ocrInfo.langCode || 'ES',
                     imageUrl: item.images?.small || '',
                     estimatedPriceEur: estPrice,
                     recentSalesMinEur: +((cm.lowPrice || rawPrice * 0.8) * mult).toFixed(2),
                     recentSalesMaxEur: +((cm.trendPrice || rawPrice * 1.2) * mult).toFixed(2),
                     priceTrend: 'Estable',
-                    visualConditionNotes: `Catálogo Pokémon TCG: ${item.name} · ${item.set?.name || ''} (${fNum}).`,
+                    visualConditionNotes: `Catálogo oficial [${matchedSetObj?.code || setCode}]: ${item.name} (${fNum}).`,
                     matchedFromApi: true
                   });
                 }
@@ -1375,15 +1673,16 @@ Devuelve JSON estricto:
         primary: {
           cardName: cleanName || '',
           tcgGame: effectiveGame,
-          setName: 'Sin colección',
+          setCode: setObj ? setObj.code : setCode,
+          setName: setObj ? (ocrInfo.langCode === 'EN' ? setObj.nameEn : setObj.nameEs) : 'Sin colección',
           cardNumber: rawNumber || '',
           rarity: 'Desconocida',
           variant: 'Normal',
           language: ocrInfo.langName || 'Español',
           languageCode: ocrInfo.langCode || 'ES',
-          visualConditionNotes: cleanName || rawNumber
-            ? 'Lectura parcial por OCR. Pulsa "Buscar" arriba o activa tu Gemini IA Key gratuita para lectura perfecta.'
-            : 'Reflejo en funda detectado. Escribe el nombre o código arriba y pulsa Buscar para ver las miniaturas oficiales.',
+          visualConditionNotes: setObj || rawNumber
+            ? `Código inferior detectado: [${setObj ? setObj.code : setCode} ${ocrInfo.langCode || 'ES'}] ${rawNumber}. Pulsa "Buscar" arriba si falta algún dato.`
+            : 'Encuadra el código inferior izquierdo (ej. SSP ES 208/191) o escríbelo arriba y pulsa Buscar.',
           estimatedPriceEur: 0.00,
           recentSalesMinEur: 0.00,
           recentSalesMaxEur: 0.00,
@@ -1406,7 +1705,7 @@ Devuelve JSON estricto:
     async function manualCatalogLookup() {
       const rawQuery = document.getElementById('quickLookupInput').value.trim();
       if (!rawQuery) {
-        showToast('Escribe un nombre o código (ej. Dugtrio 208/191, OP05-119)', 'info');
+        showToast('Escribe sigla + número (ej. SSP 208/191) o nombre', 'info');
         return;
       }
 
@@ -1416,26 +1715,37 @@ Devuelve JSON estricto:
       btn.disabled = true;
 
       try {
+        const parsedQuery = parseBottomLeftCode(rawQuery);
         const opMatch = rawQuery.match(/\b((?:OP|ST|EB|PRB|BT|EX)\d{1,2}\s*-\s*\d{2,3})\b/i);
-        const numMatch = rawQuery.match(/\b([A-Z]{0,3}\d{1,3}\s*\/\s*[A-Z]{0,3}\d{1,3})\b/i);
-        const cardNumber = opMatch
-          ? opMatch[1].replace(/\s+/g, '').toUpperCase()
-          : (numMatch ? numMatch[1].replace(/\s+/g, '').toUpperCase() : '');
-        const cardName = rawQuery
+        const numMatch = rawQuery.match(/\b([A-Z]{0,3}\d{1,3}(?:\s*\/\s*[A-Z]{0,3}\d{1,3})?)\b/i);
+
+        let cardNumber = parsedQuery.cardNumber;
+        if (!cardNumber && opMatch) cardNumber = opMatch[1].replace(/\s+/g, '').toUpperCase();
+        else if (!cardNumber && numMatch && parsedQuery.setCode) cardNumber = numMatch[1].replace(/\s+/g, '').toUpperCase();
+
+        let cardName = rawQuery
           .replace(opMatch ? opMatch[0] : '', '')
           .replace(numMatch ? numMatch[0] : '', '')
           .trim();
 
+        if (parsedQuery.setCode) {
+          const stripRegex = new RegExp(`\\b${parsedQuery.setCode}(?:ES|EN|FR|DE|IT|PT|JP|KO)?\\b`, 'gi');
+          cardName = cardName.replace(stripRegex, '').trim();
+        }
+
         const condition = document.getElementById('editCondition').value;
         const selectedGame = document.getElementById('gameSelect').value;
+        const langCode = parsedQuery.langCode || currentDetectedLangCode;
+        const langInfo = normalizeLanguageInfo('', langCode);
 
         const result = await searchMultiTcgCatalog(
           {
             cardName,
             cardNumber,
-            detectedGameHint: opMatch ? 'One Piece Card Game' : '',
-            langCode: currentDetectedLangCode,
-            langName: currentDetectedLangName
+            setCode: parsedQuery.setCode,
+            detectedGameHint: parsedQuery.setCode ? 'Pokémon TCG' : (opMatch ? 'One Piece Card Game' : ''),
+            langCode: langInfo.code,
+            langName: langInfo.name
           },
           selectedGame,
           condition
@@ -1445,7 +1755,7 @@ Devuelve JSON estricto:
           populateScanResult(result.primary, condition, result.candidates);
           showToast(`${result.candidates.length} coincidencia(s) encontrada(s)`, 'success');
         } else {
-          showToast('Sin coincidencias en API; revisa el juego seleccionado o usa TCG Collector.', 'info');
+          showToast('Sin coincidencias exactas; verifica sigla y número (ej. SSP 208/191).', 'info');
         }
       } finally {
         btn.textContent = prevText;
@@ -2074,12 +2384,16 @@ Identifica:
       if (lowerName.includes('franc') || lowerName.includes('fren')) return mapByCode.FR;
     function populateScanResult(data, defaultCondition, candidates = []) {
       currentDetectedGame = data.tcgGame || "Pokémon TCG";
+      currentDetectedSetCode = String(data.setCode || '').trim().toUpperCase();
       const langObj = normalizeLanguageInfo(data.language, data.languageCode);
       currentDetectedLangName = langObj.name;
       currentDetectedLangCode = langObj.code;
 
       document.getElementById('resGameBadge').textContent = currentDetectedGame;
+      document.getElementById('resSetCodeBadge').textContent = currentDetectedSetCode ? `SET: ${currentDetectedSetCode}` : 'SET: ---';
       document.getElementById('resLangBadge').textContent = `🌐 ${currentDetectedLangName} (${currentDetectedLangCode})`;
+      document.getElementById('editSetCode').value = currentDetectedSetCode;
+      document.getElementById('editSetCodeHint').textContent = currentDetectedSetCode ? `Sigla: ${currentDetectedSetCode}` : 'Sigla: ---';
 
       const langSelect = document.getElementById('editLanguage');
       const targetVal = `${currentDetectedLangName}|${currentDetectedLangCode}`;
@@ -2119,7 +2433,7 @@ Identifica:
       document.getElementById('editQty').value = 1;
       document.getElementById('editCondition').value = defaultCondition;
       document.getElementById('resVisualNotes').textContent = data.visualConditionNotes || "Sin observaciones.";
-      document.getElementById('quickLookupInput').value = [data.cardName, data.cardNumber].filter(Boolean).join(' ').trim();
+      document.getElementById('quickLookupInput').value = [currentDetectedSetCode, data.cardNumber, !currentDetectedSetCode ? data.cardName : ''].filter(Boolean).join(' ').trim();
 
       renderCatalogCandidates(candidates);
       updateMarketLinks();
@@ -2250,6 +2564,7 @@ Identifica:
       const condition = document.getElementById('editCondition').value;
       const qty = Math.max(1, parseInt(document.getElementById('editQty').value, 10) || 1);
       const price = Math.max(0, parseFloat(document.getElementById('editPrice').value) || 0);
+      const setCode = document.getElementById('editSetCode').value.trim().toUpperCase() || currentDetectedSetCode;
 
       const albumKey = getAlbumKey(currentDetectedGame, set);
       const isNewCollection = !unlockedAlbumsMeta[albumKey];
@@ -2258,6 +2573,7 @@ Identifica:
         id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name,
         game: currentDetectedGame,
+        setCode,
         set,
         number,
         rarity,
@@ -2367,9 +2683,11 @@ Identifica:
         const key = getAlbumKey(c.game, normSet);
         if (!albumsMap[key]) {
           const meta = unlockedAlbumsMeta[key];
+          const matchedDict = POKEMON_SET_DICTIONARY.find(s => s.code === c.setCode || s.nameEs.toLowerCase() === normSet.toLowerCase() || s.nameEn.toLowerCase() === normSet.toLowerCase());
           albumsMap[key] = {
             key,
             game: c.game,
+            setCode: c.setCode || matchedDict?.code || '',
             setName: normSet,
             unlockedAt: meta?.unlockedAt || c.createdAt || new Date().toISOString(),
             uniqueCount: 0,
@@ -2379,6 +2697,7 @@ Identifica:
           };
         }
         const album = albumsMap[key];
+        if (!album.setCode && c.setCode) album.setCode = c.setCode;
         album.uniqueCount += 1;
         album.totalCopies += c.qty;
         album.totalValue += c.price * c.qty;
@@ -2477,7 +2796,7 @@ Identifica:
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    ✓ Desbloqueada
+                    ✓ ${album.setCode ? escapeHtml(album.setCode) : 'Desbloqueada'}
                   </span>
                   <span class="text-[9px] text-slate-400">${unlockDateStr}</span>
                 </div>
@@ -2535,7 +2854,7 @@ Identifica:
                 </button>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5">${card.setCode ? `<span class="px-1.5 py-0.2 bg-black border border-slate-600 rounded text-[10px] font-extrabold text-white mr-1">${escapeHtml(card.setCode)}</span>` : ''}${escapeHtml(card.set)} · <span class="text-slate-300 font-semibold">${escapeHtml(card.number)}</span></p>
             <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">${escapeHtml(card.game)}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-200 border border-cyan-500/25">🌐 ${escapeHtml(langInfo.code)}</span>
